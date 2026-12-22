@@ -1,0 +1,3775 @@
+{
+  "stack": {
+    "title": "六层 PCB · 1.6 mm 示例",
+    "note": "图 3-1 的示例，两面阻焊各 18 µm，总厚 1598 µm。层图未按比例绘制。投板前用板厂实际材料与叠层重算阻抗。",
+    "layers": [
+      [
+        "TOP",
+        "signal",
+        "正面器件、DDR、高速信号",
+        "L2",
+        35,
+        80
+      ],
+      [
+        "GND",
+        "ground",
+        "顶层信号的连续回流面",
+        "",
+        30,
+        102
+      ],
+      [
+        "POWER",
+        "power",
+        "电源分区，保持 VCC_DDR 供电通道",
+        "",
+        30,
+        1008
+      ],
+      [
+        "SIGNAL",
+        "signal",
+        "DDR 与其他高速信号",
+        "L5 为主¹",
+        30,
+        102
+      ],
+      [
+        "GND",
+        "ground",
+        "内层及底层的连续回流面",
+        "",
+        30,
+        80
+      ],
+      [
+        "BOTTOM",
+        "signal",
+        "背面器件、DDR、高速信号",
+        "L5",
+        35,
+        0
+      ]
+    ],
+    "cautions": [
+      "¹ 若 L3 到 L4 距离较远，L4 主要参考 L5。实际需按叠层判断 L3 的影响。",
+      "BGA 先试布外两圈，再验证内圈通孔、反焊盘与地回流通道。",
+      "等长应计入封装及过孔。一般高速差分换层推荐地孔距信号孔 < 30 mil，优先服从接口专用要求。"
+    ],
+    "refs": [
+      {
+        "id": "guide",
+        "page": 137
+      },
+      {
+        "id": "guide",
+        "page": 138
+      },
+      {
+        "id": "guide",
+        "page": 140
+      },
+      {
+        "id": "guide",
+        "page": 141
+      },
+      {
+        "id": "board",
+        "label": "§4 六层 PCB 叠层"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "lp4",
+      "keys": ["LPDDR4"],
+      "title": "LPDDR4 ×32",
+      "category": "存储",
+      "metrics": {
+        "single": [
+          "单端阻抗",
+          "±10%",
+          50,
+          "Ω"
+        ],
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          100,
+          "Ω"
+        ],
+        "skew": [
+          "DQS、CLK 各对内差",
+          "<",
+          12,
+          "mil"
+        ],
+        "strobe": [
+          "DQS 对同通道 CLK",
+          "<",
+          1200,
+          "mil"
+        ],
+        "ca": [
+          "CA/CMD 对 CLK",
+          "<",
+          500,
+          "mil"
+        ],
+        "byte": [
+          "Byte 内 DQ、DM 对 DQS",
+          "≤",
+          600,
+          "mil",
+          "建议"
+        ],
+        "dq": [
+          "DQ、DM 组内及组间净距",
+          "≥",
+          2,
+          "W"
+        ],
+        "ddqs": [
+          "DQ/DM 至 DQS",
+          "≥",
+          3,
+          "W"
+        ],
+        "caGap": [
+          "CA/CMD 至其他信号",
+          "≥",
+          2,
+          "W"
+        ],
+        "clkGap": [
+          "CLK 至其他信号",
+          "≥",
+          3,
+          "W"
+        ],
+        "edge": [
+          "距参考面边缘",
+          ">",
+          40,
+          "mil"
+        ],
+        "gnd": [
+          "换层缝合地孔距离",
+          "≤",
+          30,
+          "mil"
+        ],
+        "shield": [
+          "表层包地线地孔间距",
+          "≤",
+          200,
+          "mil"
+        ],
+        "vias": [
+          "3200 Mbps 时信号换层过孔",
+          "≤",
+          2,
+          "个"
+        ]
+      },
+      "note": "表 3-18。DQ/DM 优先短，表层用 G–S–S–G，S–S ≥ 2W，G–S 可取 1W。表层 DQS 全程包地。保持连续参考地，避免跨分割。3200 Mbps 时 DQ 并排换层过孔也不超过两个。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 170
+        },
+        {
+          "id": "guide",
+          "page": 171
+        },
+        {
+          "id": "guide",
+          "page": 157
+        },
+        {
+          "id": "guide",
+          "page": 158
+        }
+      ]
+    },
+    {
+      "id": "emmc",
+      "keys": ["EMMC"],
+      "title": "eMMC",
+      "category": "存储",
+      "metrics": {
+        "single": [
+          "单端阻抗",
+          "±10%",
+          50,
+          "Ω"
+        ],
+        "data": [
+          "DATA/CMD 对 CLK/DS",
+          "<",
+          120,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          4000,
+          "mil"
+        ],
+        "internal": [
+          "同接口净距",
+          "≥",
+          2,
+          "W"
+        ],
+        "external": [
+          "与其他信号净距",
+          "≥",
+          3,
+          "W"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          4,
+          "个"
+        ],
+        "gnd": [
+          "包地线上地孔间距",
+          "≤",
+          300,
+          "mil"
+        ],
+        "series": [
+          "源端至串阻",
+          "≤",
+          300,
+          "mil"
+        ]
+      },
+      "note": "表 3-20。CLK、DS 全程包地。CLKOUT 串阻靠主控，DATA_STROBE 串阻靠颗粒。D0 测试点串入路径，避免支线。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 171
+        },
+        {
+          "id": "guide",
+          "page": 172
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "keys": ["SDMMC0","SDMMC1","SDMMC2","microSD"],
+      "title": "SDMMC / SDIO",
+      "category": "存储",
+      "metrics": {
+        "single": [
+          "单端阻抗",
+          "±10%",
+          50,
+          "Ω"
+        ],
+        "data": [
+          "DATA/CMD 对 CLK",
+          "<",
+          120,
+          "mil"
+        ],
+        "low": [
+          "PCB 总长 · CLK ≤ 50 MHz",
+          "<",
+          6000,
+          "mil"
+        ],
+        "high": [
+          "PCB 总长 · CLK > 50 MHz",
+          "<",
+          4000,
+          "mil"
+        ],
+        "internal": [
+          "同接口净距",
+          "≥",
+          2,
+          "W"
+        ],
+        "external": [
+          "与其他信号净距",
+          "≥",
+          3,
+          "W"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          4,
+          "个"
+        ],
+        "gnd": [
+          "包地线上地孔间距",
+          "≤",
+          300,
+          "mil"
+        ],
+        "series": [
+          "主控至 CLK 串阻",
+          "≤",
+          400,
+          "mil"
+        ]
+      },
+      "note": "表 3-23。CLK 全程包地，换层加对称地孔。microSD 走卡座 → TVS → 主控，TVS 靠卡座，避免残桩。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 175
+        },
+        {
+          "id": "guide",
+          "page": 174
+        }
+      ]
+    },
+    {
+      "id": "hdmi",
+      "keys": ["HDMITX"],
+      "title": "HDMI TX",
+      "category": "显示与摄像",
+      "metrics": {
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          100,
+          "Ω"
+        ],
+        "skew": [
+          "差分对内差",
+          "<",
+          12,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          6000,
+          "mil"
+        ],
+        "clock": [
+          "数据对 CLK",
+          "<",
+          480,
+          "mil"
+        ],
+        "data": [
+          "数据组间净距",
+          "≥",
+          4,
+          "W"
+        ],
+        "clk": [
+          "数据对 CLK 净距",
+          "≥",
+          5,
+          "W"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          2,
+          "个"
+        ],
+        "stitch": [
+          "缝合地孔至信号孔中心距",
+          "≤",
+          30,
+          "mil"
+        ],
+        "gnd": [
+          "包地线上地孔间距",
+          "≤",
+          300,
+          "mil"
+        ]
+      },
+      "note": "表 3-35。整组外侧包地，距信号 ≥ 4W。优先顶层，差分换层对称加地孔。表中换层孔 < 2，正文称最多 2 次，先依表格核查。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 182
+        }
+      ]
+    },
+    {
+      "id": "csi",
+      "keys": ["MIPI_CSI_RX"],
+      "title": "MIPI CSI RX",
+      "category": "显示与摄像",
+      "metrics": {
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          100,
+          "Ω"
+        ],
+        "skew": [
+          "差分对内差",
+          "<",
+          12,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          6000,
+          "mil"
+        ],
+        "between": [
+          "差分对间差",
+          "<",
+          36,
+          "mil"
+        ],
+        "sep": [
+          "各对间及对其他信号净距",
+          "≥",
+          3,
+          "W"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          4,
+          "个"
+        ],
+        "stitch": [
+          "缝合地孔至信号孔中心距",
+          "≤",
+          30,
+          "mil"
+        ]
+      },
+      "note": "表 3-30。保持地参考连续，换层地孔成对放置。表中换层孔 < 4，正文称最多 4 次，先依表格核查。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 180
+        }
+      ]
+    },
+    {
+      "id": "dsi",
+      "keys": ["MIPI_DSI_TX0","MIPI_DSI_TX1"],
+      "title": "MIPI DSI TX",
+      "category": "显示与摄像",
+      "metrics": {
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          100,
+          "Ω"
+        ],
+        "skew": [
+          "差分对内差",
+          "<",
+          12,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          6000,
+          "mil"
+        ],
+        "between": [
+          "差分对间差",
+          "<",
+          36,
+          "mil"
+        ],
+        "sep": [
+          "各对间及对其他信号净距",
+          "≥",
+          3,
+          "W"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          4,
+          "个"
+        ],
+        "stitch": [
+          "缝合地孔至信号孔中心距",
+          "≤",
+          30,
+          "mil"
+        ]
+      },
+      "note": "表 3-32。保持地参考连续，换层地孔成对放置。表中换层孔 < 4，正文称最多 4 次，先依表格核查。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 181
+        }
+      ]
+    },
+    {
+      "id": "usb2",
+      "keys": ["USB2_HOST2","USB2_HOST3","USB2"],
+      "title": "USB 2.0 · D±",
+      "category": "USB",
+      "metrics": {
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          90,
+          "Ω"
+        ],
+        "skew": [
+          "DP 与 DM 对内差",
+          "<",
+          20,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          6000,
+          "mil"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          4,
+          "个"
+        ],
+        "stitch": [
+          "缝合地孔至信号孔中心距",
+          "≤",
+          30,
+          "mil"
+        ]
+      },
+      "note": "表 3-24。包括 USB 3.0 连接器上的 D±。采用完整参考地。换层孔先按表中 < 4 个核查，正文另有 6 个上限，放宽前复核。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 175
+        },
+        {
+          "id": "guide",
+          "page": 176
+        }
+      ]
+    },
+    {
+      "id": "usb3",
+      "keys": ["USB3_HOST1","USB3_OTG0","USB3"],
+      "title": "USB 3.0 · SS",
+      "category": "USB",
+      "metrics": {
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          90,
+          "Ω"
+        ],
+        "skew": [
+          "SSTX、SSRX 各对内差",
+          "<",
+          12,
+          "mil"
+        ],
+        "between": [
+          "TX 对 RX 长度差",
+          "<",
+          6000,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          6000,
+          "mil"
+        ],
+        "gap": [
+          "TX 对 RX 及其他信号净距",
+          "≥",
+          4,
+          "W"
+        ],
+        "vias": [
+          "信号换层过孔（表格）",
+          "<",
+          2,
+          "个"
+        ],
+        "stitch": [
+          "缝合地孔至信号孔中心距",
+          "≤",
+          30,
+          "mil"
+        ]
+      },
+      "note": "表 3-25。仅 SuperSpeed。AC 耦合电容对称靠近座子。表中换层孔 < 2，正文称最多 2 个，先依表格核查。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 176
+        }
+      ]
+    },
+    {
+      "id": "rgmii",
+      "keys": ["GMAC0","GMAC1"],
+      "title": "RGMII",
+      "category": "以太网",
+      "metrics": {
+        "single": [
+          "单端阻抗",
+          "±10%",
+          50,
+          "Ω"
+        ],
+        "tx": [
+          "TXD、TXEN 对 TXCLK",
+          "<",
+          120,
+          "mil"
+        ],
+        "rx": [
+          "RXD、RXDV 对 RXCLK",
+          "<",
+          120,
+          "mil"
+        ],
+        "total": [
+          "PCB 总长",
+          "<",
+          5000,
+          "mil"
+        ],
+        "internal": [
+          "同接口净距",
+          "≥",
+          2,
+          "W"
+        ],
+        "external": [
+          "与其他信号净距",
+          "≥",
+          3,
+          "W"
+        ],
+        "gnd": [
+          "包地线上地孔间距",
+          "≤",
+          300,
+          "mil"
+        ],
+        "series": [
+          "源端至串阻",
+          "≤",
+          400,
+          "mil"
+        ]
+      },
+      "note": "表 3-38。发送、接收分别等长，两个时钟全程包地。发送组串阻靠主控，接收组串阻靠 PHY。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 185
+        },
+        {
+          "id": "guide",
+          "page": 186
+        }
+      ]
+    },
+    {
+      "id": "mdi",
+      "title": "RTL8211F/FI · MDI",
+      "category": "以太网",
+      "metrics": {
+        "diff": [
+          "差分阻抗",
+          "±10%",
+          100,
+          "Ω"
+        ],
+        "skew": [
+          "MDI 各对内差",
+          "≤",
+          5,
+          "mil"
+        ],
+        "between": [
+          "MDI 对间差",
+          "≤",
+          800,
+          "mil"
+        ],
+        "total": [
+          "MDI 走线总长",
+          "≤",
+          4500,
+          "mil"
+        ],
+        "pair": [
+          "MDI 对间净距",
+          "≥",
+          3,
+          "W"
+        ],
+        "other": [
+          "至其他信号净距",
+          "≥",
+          4,
+          "W"
+        ],
+        "vias": [
+          "换层次数",
+          "≤",
+          2,
+          "次"
+        ]
+      },
+      "note": "PHY 到变压器示例。4.5 inch 换算为 4500 mil，变压器靠近 RJ45。核对插座 Tab 方向与 MDI 顺序。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 186
+        }
+      ]
+    }
+  ],
+  "lengthRefs": [
+    {
+      "id": "pinlength",
+      "label": "RK3568_Package_PinLength · A:C"
+    },
+    {
+      "id": "pinout",
+      "label": "04.Ball Map / 05.PinOut List"
+    },
+    {
+      "id": "guide",
+      "page": 140
+    }
+  ],
+  "package": {
+    "F2": [
+      4,
+      258.329645669291,
+      "DDR_DQ0_A/DDR4_DQL0_A/LPDDR4_DQ0_A/DDR3_DQ0/LPDDR3_DQ15"
+    ],
+    "E1": [
+      5,
+      278.4056692913386,
+      "DDR_DQ1_A/DDR4_DQL2_A/LPDDR4_DQ1_A/DDR3_DQ1/LPDDR3_DQ14"
+    ],
+    "E2": [
+      6,
+      253.62696850393704,
+      "DDR_DQ2_A/DDR4_DQL4_A/LPDDR4_DQ2_A/DDR3_DQ2/LPDDR3_DQ10"
+    ],
+    "D1": [
+      7,
+      303.5787401574803,
+      "DDR_DQ3_A/DDR4_DQL6_A/LPDDR4_DQ3_A/DDR3_DQ3/LPDDR3_DQ9"
+    ],
+    "J1": [
+      8,
+      251.17023622047247,
+      "DDR_DQ4_A/DDR4_DQL7_A/LPDDR4_DQ4_A/DDR3_DQ4/LPDDR3_DQ13"
+    ],
+    "J2": [
+      9,
+      230.1459842519685,
+      "DDR_DQ5_A/DDR4_DQL5_A/LPDDR4_DQ5_A/DDR3_DQ5/LPDDR3_DQ12"
+    ],
+    "H1": [
+      10,
+      248.86342519685041,
+      "DDR_DQ6_A/DDR4_DQL3_A/LPDDR4_DQ6_A/DDR3_DQ6/LPDDR3_DQ8"
+    ],
+    "H4": [
+      11,
+      183.74700787401576,
+      "DDR_DQ7_A/DDR4_DQL1_A/LPDDR4_DQ7_A/DDR3_DQ7/LPDDR3_DQ11"
+    ],
+    "H5": [
+      12,
+      147.74141732283465,
+      "DDR_DM0_A/DDR4_DML_A/LPDDR4_DM0_A/DDR3_DM0/LPDDR3_DM1"
+    ],
+    "G1": [
+      13,
+      269.2975196850394,
+      "DDR_DQS0P_A/DDR4_DQSL_P_A/LPDDR4_DQS0P_A/DDR3_DQS0P/LPDDR3_DQS1P"
+    ],
+    "G2": [
+      14,
+      279.08905511811025,
+      "DDR_DQS0N_A/DDR4_DQSL_N_A/LPDDR4_DQS0N_A/DDR3_DQS0N/LPDDR3_DQS1N"
+    ],
+    "M1": [
+      15,
+      255.63897637795276,
+      "DDR_DQ8_A/DDR4_DQU3_A/LPDDR4_DQ8_A/DDR3_DQ8/LPDDR3_DQ25"
+    ],
+    "N2": [
+      16,
+      226.82877952755908,
+      "DDR_DQ9_A/DDR4_DQU1_A/LPDDR4_DQ9_A/DDR3_DQ9/LPDDR3_DQ24"
+    ],
+    "L7": [
+      17,
+      95.37031496062993,
+      "DDR_DQ10_A/DDR4_DQU7_A/LPDDR4_DQ10_A/DDR3_DQ10/LPDDR3_DQ28"
+    ],
+    "L6": [
+      18,
+      106.49700787401575,
+      "DDR_DQ11_A/DDR4_DQU5_A/LPDDR4_DQ11_A/DDR3_DQ11/LPDDR3_DQ29"
+    ],
+    "K2": [
+      19,
+      227.44003937007875,
+      "DDR_DQ12_A/DDR4_DQU2_A/LPDDR4_DQ12_A/DDR3_DQ12/LPDDR3_DQ26"
+    ],
+    "J6": [
+      20,
+      135.4006692913386,
+      "DDR_DQ13_A/DDR4_DQU4_A/LPDDR4_DQ13_A/DDR3_DQ13/LPDDR3_DQ31"
+    ],
+    "J7": [
+      21,
+      84.8068503937008,
+      "DDR_DQ14_A/DDR4_DQU6_A/LPDDR4_DQ14_A/DDR3_DQ14/LPDDR3_DQ30"
+    ],
+    "L4": [
+      22,
+      176.7981496062992,
+      "DDR_DQ15_A/DDR4_DQU0_A/LPDDR4_DQ15_A/DDR3_DQ15/LPDDR3_DQ27"
+    ],
+    "J4": [
+      23,
+      184.24200787401577,
+      "DDR_DM1_A/DDR4_DMU_A/LPDDR4_DM1_A/DDR3_DM1/LPDDR3_DM3"
+    ],
+    "L2": [
+      24,
+      234.4950787401575,
+      "DDR_DQS1P_A/DDR4_DQSU_P_A/LPDDR4_DQS1P_A/DDR3_DQS1P/LPDDR3_DQS3P"
+    ],
+    "L1": [
+      25,
+      240.91602362204725,
+      "DDR_DQS1N_A/DDR4_DQSU_N_A/LPDDR4_DQS1N_A/DDR3_DQS1N/LPDDR3_DQS3N"
+    ],
+    "B10": [
+      26,
+      239.16877952755905,
+      "DDR_DQ0_B/DDR4_DQU7_B/LPDDR4_DQ0_B/DDR3_DQ16/LPDDR3_DQ1"
+    ],
+    "A9": [
+      27,
+      278.1313385826772,
+      "DDR_DQ1_B/DDR4_DQU5_B/LPDDR4_DQ1_B/DDR3_DQ17/LPDDR3_DQ5"
+    ],
+    "D12": [
+      28,
+      182.09952755905513,
+      "DDR_DQ2_B/DDR4_DQU3_B/LPDDR4_DQ2_B/DDR3_DQ18/LPDDR3_DQ6"
+    ],
+    "E12": [
+      29,
+      156.15464566929134,
+      "DDR_DQ3_B/DDR4_DQU1_B/LPDDR4_DQ3_B/DDR3_DQ19/LPDDR3_DQ4"
+    ],
+    "A12": [
+      30,
+      278.2985433070866,
+      "DDR_DQ4_B/DDR4_DQU0_B/LPDDR4_DQ4_B/DDR3_DQ20/LPDDR3_DQ2"
+    ],
+    "D15": [
+      31,
+      176.67574803149608,
+      "DDR_DQ5_B/DDR4_DQU6_B/LPDDR4_DQ5_B/DDR3_DQ21/LPDDR3_DQ3"
+    ],
+    "E15": [
+      32,
+      168.53346456692915,
+      "DDR_DQ6_B/DDR4_DQU4_B/LPDDR4_DQ6_B/DDR3_DQ22/LPDDR3_DQ7"
+    ],
+    "E14": [
+      33,
+      154.555,
+      "DDR_DQ7_B/DDR4_DQU2_B/LPDDR4_DQ7_B/DDR3_DQ23/LPDDR3_DQ0"
+    ],
+    "D14": [
+      34,
+      175.83960629921262,
+      "DDR_DM0_B/DDR4_DMU_B/LPDDR4_DM0_B/DDR3_DM2/LPDDR3_DM0"
+    ],
+    "A11": [
+      35,
+      256.2851181102362,
+      "DDR_DQS0P_B/DDR4_DQSU_P_B/LPDDR4_DQS0P_B/DDR3_DQS2P/LPDDR3_DQS0P"
+    ],
+    "B11": [
+      36,
+      242.83240157480319,
+      "DDR_DQS0N_B/DDR4_DQSU_N_B/LPDDR4_DQS0N_B/DDR3_DQS2N/LPDDR3_DQS0N"
+    ],
+    "A16": [
+      37,
+      285.48161417322837,
+      "DDR_DQ8_B/DDR4_DQL0_B/LPDDR4_DQ8_B/DDR3_DQ24/LPDDR3_DQ18"
+    ],
+    "B17": [
+      38,
+      255.54653543307086,
+      "DDR_DQ9_B/DDR4_DQL2_B/LPDDR4_DQ9_B/DDR3_DQ25/LPDDR3_DQ19"
+    ],
+    "A17": [
+      39,
+      277.3157874015748,
+      "DDR_DQ10_B/DDR4_DQL4_B/LPDDR4_DQ10_B/DDR3_DQ26/LPDDR3_DQ22"
+    ],
+    "B18": [
+      40,
+      273.5418110236221,
+      "DDR_DQ11_B/DDR4_DQL6_B/LPDDR4_DQ11_B/DDR3_DQ27/LPDDR3_DQ23"
+    ],
+    "B13": [
+      41,
+      264.3955905511811,
+      "DDR_DQ12_B/DDR4_DQL7_B/LPDDR4_DQ12_B/DDR3_DQ28/LPDDR3_DQ16"
+    ],
+    "A13": [
+      42,
+      285.0857874015748,
+      "DDR_DQ13_B/DDR4_DQL5_B/LPDDR4_DQ13_B/DDR3_DQ29/LPDDR3_DQ17"
+    ],
+    "D17": [
+      43,
+      194.36055118110235,
+      "DDR_DQ14_B/DDR4_DQL1_B/LPDDR4_DQ14_B/DDR3_DQ30/LPDDR3_DQ20"
+    ],
+    "B14": [
+      44,
+      258.9768897637795,
+      "DDR_DQ15_B/DDR4_DQL3_B/LPDDR4_DQ15_B/DDR3_DQ31/LPDDR3_DQ21"
+    ],
+    "E17": [
+      45,
+      176.51964566929135,
+      "DDR_DM1_B/DDR4_DML_B/LPDDR4_DM1_B/DDR3_DM3/LPDDR3_DM2"
+    ],
+    "B15": [
+      46,
+      268.3529527559055,
+      "DDR_DQS1P_B/DDR4_DQSL_P_B/LPDDR4_DQS1P_B/DDR3_DQS3P/LPDDR3_DQS2P"
+    ],
+    "A15": [
+      47,
+      264.9874409448819,
+      "DDR_DQS1N_B/DDR4_DQSL_N_B/LPDDR4_DQS1N_B/DDR3_DQS3N/LPDDR3_DQS2N"
+    ],
+    "P5": [
+      48,
+      155.46385826771655,
+      "DDR_ECC_DQ0"
+    ],
+    "M4": [
+      49,
+      165.35409448818896,
+      "DDR_ECC_DQ1"
+    ],
+    "M5": [
+      50,
+      130.79031496062993,
+      "DDR_ECC_DQ2"
+    ],
+    "R5": [
+      51,
+      153.4325590551181,
+      "DDR_ECC_DQ3"
+    ],
+    "M7": [
+      52,
+      93.63889763779528,
+      "DDR_ECC_DQ4"
+    ],
+    "R7": [
+      53,
+      135.556062992126,
+      "DDR_ECC_DQ5"
+    ],
+    "P4": [
+      54,
+      201.24594488188978,
+      "DDR_ECC_DQ6"
+    ],
+    "R4": [
+      55,
+      179.33531496062994,
+      "DDR_ECC_DQ7"
+    ],
+    "P7": [
+      56,
+      119.85488188976377,
+      "DDR_ECC_DM"
+    ],
+    "P2": [
+      57,
+      251.7877559055118,
+      "DDR_ECC_DQS_P"
+    ],
+    "P1": [
+      58,
+      264.3744094488189,
+      "DDR_ECC_DQS_N"
+    ],
+    "B6": [
+      59,
+      276.81098425196853,
+      "DDR4_A0/LPDDR4_CLKP_B/DDR3_A9/-/AC0"
+    ],
+    "F5": [
+      60,
+      215.83362204724412,
+      "DDR4_A1/-/DDR3_A2/-/AC1"
+    ],
+    "B1": [
+      61,
+      338.77874015748034,
+      "DDR4_A2/LPDDR4_A1_A/DDR3_A4/LPDDR3_A6/AC2"
+    ],
+    "F4": [
+      62,
+      250.62051181102365,
+      "DDR4_A3/LPDDR4_CKE1_A/DDR3_A3/-/AC3"
+    ],
+    "D9": [
+      63,
+      194.10291338582678,
+      "DDR4_A4/LPDDR4_A3_B/DDR3_BA1/LPDDR3_A3/AC4"
+    ],
+    "B7": [
+      64,
+      281.6514960629922,
+      "DDR4_A5/LPDDR4_A5_B/DDR3_A11/LPDDR3_A2/AC5"
+    ],
+    "A7": [
+      65,
+      310.87944881889763,
+      "DDR4_A6/LPDDR4_A1_B/DDR3_A13/LPDDR3_A1/AC6"
+    ],
+    "A8": [
+      66,
+      278.66716535433073,
+      "DDR4_A7/LPDDR4_ODT0_CA_B/DDR3_A8/-/AC7"
+    ],
+    "C1": [
+      67,
+      325.8089370078741,
+      "DDR4_A8/LPDDR4_ODT0_CA_A/DDR3_A6/LPDDR3_A9/AC8"
+    ],
+    "A5": [
+      68,
+      290.85114173228345,
+      "DDR4_A9/LPDDR4_CLKN_B/DDR3_A5/-/AC9"
+    ],
+    "D6": [
+      69,
+      218.38456692913385,
+      "DDR4_A10/LPDDR4_CKE0_B/DDR3_A10/-/AC10"
+    ],
+    "C2": [
+      70,
+      304.4173228346457,
+      "DDR4_A11/LPDDR4_A0_A/DDR3_A7/LPDDR3_A8/AC11"
+    ],
+    "C4": [
+      71,
+      277.7161023622047,
+      "DDR4_A12/LPDDR4_A3_A/DDR3_BA2/-/AC12"
+    ],
+    "B8": [
+      72,
+      249.64858267716536,
+      "DDR4_A13/LPDDR4_A0_B/DDR3_A14/LPDDR3_A0/AC13"
+    ],
+    "C5": [
+      73,
+      244.32535433070865,
+      "DDR4_A14_WEn/LPDDR4_A4_A/DDR3_A15/LPDDR3_A5/AC14"
+    ],
+    "E4": [
+      74,
+      217.5378346456693,
+      "DDR4_A15_CASn/LPDDR4_A2_A/DDR3_A0/-/AC15"
+    ],
+    "D5": [
+      75,
+      232.08011811023624,
+      "DDR4_A16_RASn/LPDDR4_A5_A/DDR3_RASn/LPDDR3_A7/AC16"
+    ],
+    "E6": [
+      76,
+      208.13413385826772,
+      "DDR4_ACTn/LPDDR4_CKE1_B/DDR3_CASn/-/AC17"
+    ],
+    "E11": [
+      77,
+      152.86740157480315,
+      "DDR4_BA0/LPDDR4_A2_B/DDR3_A1/-/AC18"
+    ],
+    "E9": [
+      78,
+      138.74807086614175,
+      "DDR4_BA1/LPDDR4_A4_B/DDR3_A12/LPDDR3_A4/AC19"
+    ],
+    "F8": [
+      79,
+      153.63334645669292,
+      "DDR4_BG0/LPDDR4_ODT1_CA_B/DDR3_WEn/-/AC20"
+    ],
+    "F7": [
+      80,
+      144.4848031496063,
+      "DDR4_BG1/LPDDR4_ODT1_CA_A/DDR3_BA0/-/AC21"
+    ],
+    "B3": [
+      81,
+      312.7827559055118,
+      "DDR4_CKE/LPDDR4_CKE0_A/DDR3_CKE/LPDDR3_CKE/AC22"
+    ],
+    "B4": [
+      82,
+      322.3979921259843,
+      "DDR4_CLKP/LPDDR4_CLKP_A/DDR3_CLKP/LPDDR3_CLKP/AC23"
+    ],
+    "A4": [
+      83,
+      313.77791338582676,
+      "DDR4_CLKN/LPDDR4_CLKN_A/DDR3_CLKN/LPDDR3_CLKN/AC24"
+    ],
+    "A2": [
+      84,
+      344.423031496063,
+      "DDR4_CS0n/LPDDR4_CS0n_A/DDR3_ODT1/LPDDR3_ODT0/AC25"
+    ],
+    "B2": [
+      85,
+      316.41114173228345,
+      "DDR4_CS1n/LPDDR4_CS1n_A/DDR3_CS1n/LPDDR3_ODT1/AC26"
+    ],
+    "E8": [
+      86,
+      181.09062992125988,
+      "DDR4_ODT0/LPDDR4_CS1n_B/DDR3_ODT0/LPDDR3_CS1n/AC27"
+    ],
+    "D8": [
+      87,
+      223.5665354330709,
+      "DDR4_ODT1/LPDDR4_CS0n_B/DDR3_CS0n/LPDDR3_CS0n/AC28"
+    ],
+    "F11": [
+      88,
+      123.92925196850393,
+      "DDR4_RESETn/LPDDR4_RESETn/DDR3_RESETn/AC29"
+    ],
+    "D18": [
+      90,
+      177.56173228346458,
+      "I2C3_SDA_M0/UART3_RX_M0/CAN1_RX_M0/AUDIOPWM_LOUT_P/ACODEC_ADC_DATA/GPIO1_A0_u"
+    ],
+    "E18": [
+      91,
+      128.75720472440946,
+      "I2C3_SCL_M0/UART3_TX_M0/CAN1_TX_M0/AUDIOPWM_LOUT_N/ACODEC_ADC_CLK/GPIO1_A1_u"
+    ],
+    "A19": [
+      92,
+      250.88338582677167,
+      "I2S1_MCLK_M0/UART3_RTSn_M0/SCR_CLK/PCIE30X1_PERSTn_M2/GPIO1_A2_d"
+    ],
+    "B19": [
+      93,
+      226.93307086614175,
+      "I2S1_SCLK_TX_M0/UART3_CTSn_M0/SCR_IO/PCIE30X1_WAKEn_M2/ACODEC_DAC_CLK/GPIO1_A3_d"
+    ],
+    "F18": [
+      94,
+      99.08992125984253,
+      "I2S1_SCLK_RX_M0/UART4_RX_M0/PDM_CLK1_M0/SPDIF_TX_M0/GPIO1_A4_d"
+    ],
+    "A20": [
+      95,
+      263.448937007874,
+      "I2S1_LRCK_TX_M0/UART4_RTSn_M0/SCR_RST/PCIE30X1_CLKREQn_M2/ACODEC_DAC_SYNC/GPIO1_A5_d"
+    ],
+    "C20": [
+      96,
+      222.8958661417323,
+      "I2S1_LRCK_RX_M0/UART4_TX_M0/PDM_CLK0_M0/AUDIOPWM_ROUT_P/GPIO1_A6_d"
+    ],
+    "B20": [
+      97,
+      230.94807086614176,
+      "I2S1_SDO0_M0/UART4_CTSn_M0/SCR_DET/AUDIOPWM_ROUT_N/ACODEC_DAC_DATAL/GPIO1_A7_d"
+    ],
+    "D20": [
+      98,
+      204.5296062992126,
+      "I2S1_SDO1_M0/I2S1_SDI3_M0/PDM_SDI3_M0/PCIE20_CLKREQn_M2/ACODEC_DAC_DATAR/GPIO1_B0_d"
+    ],
+    "E20": [
+      99,
+      191.5874409448819,
+      "I2S1_SDO2_M0/I2S1_SDI2_M0/PDM_SDI2_M0/PCIE20_WAKEn_M2/ACODEC_ADC_SYNC/GPIO1_B1_d"
+    ],
+    "A21": [
+      100,
+      263.45094488188977,
+      "I2S1_SDO3_M0/I2S1_SDI1_M0/PDM_SDI1_M0/PCIE20_PERSTn_M2/GPIO1_B2_d"
+    ],
+    "B21": [
+      101,
+      244.7782283464567,
+      "I2S1_SDI0_M0/PDM_SDI0_M0/GPIO1_B3_d"
+    ],
+    "A24": [
+      103,
+      274.99492125984256,
+      "EMMC_D0/FLASH_D0/GPIO1_B4_u"
+    ],
+    "C21": [
+      104,
+      222.15767716535436,
+      "EMMC_D1/FLASH_D1/GPIO1_B5_u"
+    ],
+    "B24": [
+      105,
+      302.7533070866142,
+      "EMMC_D2/FLASH_D2/GPIO1_B6_u"
+    ],
+    "D21": [
+      106,
+      200.0042125984252,
+      "EMMC_D3/FLASH_D3/GPIO1_B7_u"
+    ],
+    "A25": [
+      107,
+      305.02023622047244,
+      "EMMC_D4/FLASH_D4/GPIO1_C0_u"
+    ],
+    "E21": [
+      108,
+      170.32944881889767,
+      "EMMC_D5/FLASH_D5/GPIO1_C1_u"
+    ],
+    "E22": [
+      109,
+      179.10062992125984,
+      "EMMC_D6/FLASH_D6/GPIO1_C2_u"
+    ],
+    "B25": [
+      110,
+      302.10590551181105,
+      "EMMC_D7/FLASH_D7/GPIO1_C3_u"
+    ],
+    "B22": [
+      111,
+      266.11641732283465,
+      "EMMC_CMD/FLASH_WRn/GPIO1_C4_u"
+    ],
+    "A23": [
+      112,
+      282.30818897637795,
+      "EMMC_CLKOUT/FLASH_DQS/GPIO1_C5_d"
+    ],
+    "A26": [
+      113,
+      335.25043307086617,
+      "EMMC_DATA_STROBE/FSPI_CS1n/FLASH_CLE/GPIO1_C6_d"
+    ],
+    "F20": [
+      114,
+      163.07169291338582,
+      "EMMC_RSTn/FSPI_D2/FLASH_WPn/GPIO1_C7_d"
+    ],
+    "A22": [
+      115,
+      294.8696062992126,
+      "FSPI_CLK/FLASH_ALE/GPIO1_D0_d"
+    ],
+    "C24": [
+      116,
+      249.03019685039374,
+      "FSPI_D0/FLASH_RDY/GPIO1_D1_u"
+    ],
+    "D23": [
+      117,
+      225.3172440944882,
+      "FSPI_D1/FLASH_RDn/GPIO1_D2_u"
+    ],
+    "C23": [
+      118,
+      267.7473622047244,
+      "FSPI_CS0n/FLASH_CS0n/GPIO1_D3_u"
+    ],
+    "A27": [
+      119,
+      320.41641732283466,
+      "FSPI_D3/FLASH_CS1n/GPIO1_D4_u"
+    ],
+    "J25": [
+      121,
+      187.89925196850393,
+      "SDMMC0_D0/UART2_TX_M1/UART6_TX_M1/PWM8_M1/GPIO1_D5_u"
+    ],
+    "J24": [
+      122,
+      129.05944881889766,
+      "SDMMC0_D1/UART2_RX_M1/UART6_RX_M1/PWM9_M1/GPIO1_D6_u"
+    ],
+    "H26": [
+      123,
+      207.15082677165356,
+      "SDMMC0_D2/ARMJTAG_TCK/UART5_CTSn_M0/GPIO1_D7_u"
+    ],
+    "J23": [
+      124,
+      119.63381889763781,
+      "SDMMC0_D3/ARMJTAG_TMS/UART5_RTSn_M0/GPIO2_A0_u"
+    ],
+    "H27": [
+      125,
+      234.13594488188977,
+      "SDMMC0_CMD/PWM10_M1/UART5_RX_M0/CAN0_TX_M1/GPIO2_A1_u"
+    ],
+    "H28": [
+      126,
+      238.25397637795277,
+      "SDMMC0_CLK/TEST_CLKOUT/UART5_TX_M0/CAN0_RX_M1/GPIO2_A2_d"
+    ],
+    "E27": [
+      128,
+      254.43964566929134,
+      "SDMMC1_D0/GMAC0_RXD2/UART6_RX_M0/GPIO2_A3_u"
+    ],
+    "E28": [
+      129,
+      274.8896850393701,
+      "SDMMC1_D1/GMAC0_RXD3/UART6_TX_M0/GPIO2_A4_u"
+    ],
+    "B28": [
+      130,
+      341.7984251968504,
+      "SDMMC1_D2/GMAC0_RXCLK/UART7_RX_M0/GPIO2_A5_u"
+    ],
+    "C27": [
+      131,
+      312.3177165354331,
+      "SDMMC1_D3/GMAC0_TXD2/UART7_TX_M0/GPIO2_A6_u"
+    ],
+    "C28": [
+      132,
+      299.11913385826773,
+      "SDMMC1_CMD/GMAC0_TXD3/UART9_RX_M0/GPIO2_A7_u"
+    ],
+    "D27": [
+      133,
+      257.3390157480315,
+      "SDMMC1_CLK/GMAC0_TXCLK/UART9_TX_M0/GPIO2_B0_d"
+    ],
+    "D26": [
+      134,
+      248.11740157480315,
+      "SDMMC1_PWREN/I2C4_SDA_M1/UART8_RTSn_M0/CAN2_RX_M1/GPIO2_B1_d"
+    ],
+    "E25": [
+      135,
+      220.16027559055118,
+      "SDMMC1_DET/I2C4_SCL_M1/UART8_CTSn_M0/CAN2_TX_M1/GPIO2_B2_u"
+    ],
+    "F28": [
+      136,
+      249.10141732283466,
+      "GMAC0_TXD0/UART1_RX_M0/GPIO2_B3_u"
+    ],
+    "G27": [
+      137,
+      220.83515748031496,
+      "GMAC0_TXD1/UART1_TX_M0/GPIO2_B4_u"
+    ],
+    "G28": [
+      138,
+      246.49736220472442,
+      "GMAC0_TXEN/UART1_RTSn_M0/SPI1_CLK_M0/GPIO2_B5_u"
+    ],
+    "F27": [
+      139,
+      290.8070472440945,
+      "GMAC0_RXD0/UART1_CTSn_M0/SPI1_MISO_M0/GPIO2_B6_u"
+    ],
+    "H25": [
+      140,
+      173.2594881889764,
+      "I2S2_SCLK_RX_M0/GMAC0_RXD1/UART6_RTSn_M0/SPI1_MOSI_M0/GPIO2_B7_d"
+    ],
+    "F24": [
+      141,
+      171.2875590551181,
+      "I2S2_LRCK_RX_M0/GMAC0_RXDV_CRS/UART6_CTSn_M0/SPI1_CS0_M0/GPIO2_C0_d"
+    ],
+    "G23": [
+      142,
+      119.73775590551182,
+      "I2S2_MCLK_M0/ETH0_REFCLKO_25M/UART7_RTSn_M0/SPI2_CLK_M0/GPIO2_C1_d"
+    ],
+    "F25": [
+      143,
+      195.92543307086618,
+      "I2S2_SCLK_TX_M0/GMAC0_MCLKINOUT/UART7_CTSn_M0/SPI2_MISO_M0/GPIO2_C2_d"
+    ],
+    "H24": [
+      144,
+      143.40559055118112,
+      "I2S2_LRCK_TX_M0/GMAC0_MDC/UART9_RTSn_M0/SPI2_MOSI_M0/GPIO2_C3_d"
+    ],
+    "H23": [
+      145,
+      120.81161417322835,
+      "I2S2_SDO_M0/GMAC0_MDIO/UART9_CTSn_M0/SPI2_CS0_M0/GPIO2_C4_d"
+    ],
+    "F26": [
+      146,
+      211.90122047244097,
+      "I2S2_SDI_M0/GMAC0_RXER/UART8_TX_M0/SPI2_CS1_M0/GPIO2_C5_d"
+    ],
+    "E26": [
+      147,
+      234.28866141732283,
+      "CLK32K_OUT1/UART8_RX_M0/SPI1_CS1_M0/GPIO2_C6_d"
+    ],
+    "AG6": [
+      149,
+      327.55889763779527,
+      "LCDC_D0/VOP_BT656_D0_M0/SPI0_MISO_M1/PCIE20_CLKREQn_M1/I2S1_MCLK_M2/GPIO2_D0_d"
+    ],
+    "AD7": [
+      150,
+      253.40255905511813,
+      "LCDC_D1/VOP_BT656_D1_M0/SPI0_MOSI_M1/PCIE20_WAKEn_M1/I2S1_SCLK_TX_M2/GPIO2_D1_d"
+    ],
+    "AC8": [
+      151,
+      193.16885826771653,
+      "LCDC_D2/VOP_BT656_D2_M0/SPI0_CS0_M1/PCIE30X1_CLKREQn_M1/I2S1_LRCK_TX_M2/GPIO2_D2_d"
+    ],
+    "AC7": [
+      152,
+      217.33350393700786,
+      "LCDC_D3/VOP_BT656_D3_M0/SPI0_CLK_M1/PCIE30X1_WAKEn_M1/I2S1_SDI0_M2/GPIO2_D3_d"
+    ],
+    "AF5": [
+      153,
+      313.1307086614174,
+      "LCDC_D4/VOP_BT656_D4_M0/SPI2_CS1_M1/PCIE30X2_CLKREQn_M1/I2S1_SDI1_M2/GPIO2_D4_d"
+    ],
+    "AF6": [
+      154,
+      298.1194488188977,
+      "LCDC_D5/VOP_BT656_D5_M0/SPI2_CS0_M1/PCIE30X2_WAKEn_M1/I2S1_SDI2_M2/GPIO2_D5_d"
+    ],
+    "AD6": [
+      155,
+      261.98740157480313,
+      "LCDC_D6/VOP_BT656_D6_M0/SPI2_MOSI_M1/PCIE30X2_PERSTn_M1/I2S1_SDI3_M2/GPIO2_D6_d"
+    ],
+    "AH5": [
+      156,
+      364.8682283464567,
+      "LCDC_D7/VOP_BT656_D7_M0/SPI2_MISO_M1/UART8_TX_M1/I2S1_SDO0_M2/GPIO2_D7_d"
+    ],
+    "AH4": [
+      157,
+      367.5198818897638,
+      "LCDC_CLK/VOP_BT656_CLK_M0/SPI2_CLK_M1/UART8_RX_M1/I2S1_SDO1_M2/GPIO3_A0_d"
+    ],
+    "AB8": [
+      158,
+      170.81594488188978,
+      "LCDC_D8/VOP_BT1120_D0/SPI1_CS0_M1/PCIE30X1_PERSTn_M1/SDMMC2_D0_M1/GPIO3_A1_d"
+    ],
+    "AE5": [
+      159,
+      286.5506692913386,
+      "LCDC_D9/VOP_BT1120_D1/GMAC1_TXD2_M0/I2S3_MCLK_M0/SDMMC2_D1_M1/GPIO3_A2_d"
+    ],
+    "AG4": [
+      160,
+      336.5628346456693,
+      "LCDC_D10/VOP_BT1120_D2/GMAC1_TXD3_M0/I2S3_SCLK_M0/SDMMC2_D2_M1/GPIO3_A3_d"
+    ],
+    "AF4": [
+      161,
+      317.96019685039374,
+      "LCDC_D11/VOP_BT1120_D3/GMAC1_RXD2_M0/I2S3_LRCK_M0/SDMMC2_D3_M1/GPIO3_A4_d"
+    ],
+    "AH3": [
+      162,
+      372.6094488188977,
+      "LCDC_D12/VOP_BT1120_D4/GMAC1_RXD3_M0/I2S3_SDO_M0/SDMMC2_CMD_M1/GPIO3_A5_d"
+    ],
+    "AG3": [
+      163,
+      342.11318897637796,
+      "LCDC_D13/VOP_BT1120_CLK/GMAC1_TXCLK_M0/I2S3_SDI_M0/SDMMC2_CLK_M1/GPIO3_A6_d"
+    ],
+    "AH2": [
+      164,
+      380.468188976378,
+      "LCDC_D14/VOP_BT1120_D5/GMAC1_RXCLK_M0/SDMMC2_DET_M1/GPIO3_A7_d"
+    ],
+    "AG2": [
+      165,
+      359.62173228346455,
+      "LCDC_D15/VOP_BT1120_D6/ETH1_REFCLKO_25M_M0/SDMMC2_PWREN_M1/GPIO3_B0_d"
+    ],
+    "AG1": [
+      166,
+      370.5194488188976,
+      "LCDC_D16/VOP_BT1120_D7/GMAC1_RXD0_M0/UART4_RX_M1/PWM8_M0/GPIO3_B1_d"
+    ],
+    "AF2": [
+      167,
+      339.3724015748031,
+      "LCDC_D17/VOP_BT1120_D8/GMAC1_RXD1_M0/UART4_TX_M1/PWM9_M0/GPIO3_B2_d"
+    ],
+    "AF1": [
+      168,
+      358.40062992125985,
+      "LCDC_D18/VOP_BT1120_D9/GMAC1_RXDV_CRS_M0/I2C5_SCL_M0/PDM_SDI0_M2/GPIO3_B3_d"
+    ],
+    "AE1": [
+      169,
+      342.2799212598425,
+      "LCDC_D19/VOP_BT1120_D10/GMAC1_RXER_M0/I2C5_SDA_M0/PDM_SDI1_M2/GPIO3_B4_d"
+    ],
+    "AE2": [
+      170,
+      320.6429133858268,
+      "LCDC_D20/VOP_BT1120_D11/GMAC1_TXD0_M0/I2C3_SCL_M1/PWM10_M0/GPIO3_B5_d"
+    ],
+    "AE3": [
+      171,
+      280.29976377952755,
+      "LCDC_D21/VOP_BT1120_D12/GMAC1_TXD1_M0/I2C3_SDA_M1/PWM11_IR_M0/GPIO3_B6_d"
+    ],
+    "AD4": [
+      172,
+      254.4311417322835,
+      "LCDC_D22/PWM12_M0/GMAC1_TXEN_M0/UART3_TX_M1/PDM_SDI2_M2/GPIO3_B7_d"
+    ],
+    "AD2": [
+      173,
+      281.93078740157483,
+      "LCDC_D23/PWM13_M0/GMAC1_MCLKINOUT_M0/UART3_RX_M1/PDM_SDI3_M2/GPIO3_C0_d"
+    ],
+    "AD1": [
+      174,
+      304.1725196850394,
+      "LCDC_HSYNC/VOP_BT1120_D13/SPI1_MOSI_M1/PCIE20_PERSTn_M1/I2S1_SDO2_M2/GPIO3_C1_d"
+    ],
+    "AA7": [
+      175,
+      127.37110236220474,
+      "LCDC_VSYNC/VOP_BT1120_D14/SPI1_MISO_M1/UART5_TX_M1/I2S1_SDO3_M2/GPIO3_C2_d"
+    ],
+    "AC4": [
+      176,
+      226.3874409448819,
+      "LCDC_DEN/VOP_BT1120_D15/SPI1_CLK_M1/UART5_RX_M1/I2S1_SCLK_RX_M2/GPIO3_C3_d"
+    ],
+    "AC3": [
+      177,
+      250.9567716535433,
+      "PWM14_M0/VOP_PWM_M1/GMAC1_MDC_M0/UART7_TX_M1/PDM_CLK1_M2/GPIO3_C4_d"
+    ],
+    "AC2": [
+      178,
+      269.0396062992126,
+      "PWM15_IR_M0/SPDIF_TX_M1/GMAC1_MDIO_M0/UART7_RX_M1/I2S1_LRCK_RX_M2/GPIO3_C5_d"
+    ],
+    "AC5": [
+      180,
+      243.33354330708661,
+      "CIF_D0/EBC_SDDO0/SDMMC2_D0_M0/I2S1_MCLK_M1/VOP_BT656_D0_M1/GPIO3_C6_d"
+    ],
+    "AA6": [
+      181,
+      171.489094488189,
+      "CIF_D1/EBC_SDDO1/SDMMC2_D1_M0/I2S1_SCLK_TX_M1/VOP_BT656_D1_M1/GPIO3_C7_d"
+    ],
+    "AB5": [
+      182,
+      197.64791338582677,
+      "CIF_D2/EBC_SDDO2/SDMMC2_D2_M0/I2S1_LRCK_TX_M1/VOP_BT656_D2_M1/GPIO3_D0_d"
+    ],
+    "AB1": [
+      183,
+      304.21854330708663,
+      "CIF_D3/EBC_SDDO3/SDMMC2_D3_M0/I2S1_SDO0_M1/VOP_BT656_D3_M1/GPIO3_D1_d"
+    ],
+    "Y7": [
+      184,
+      144.14814960629923,
+      "CIF_D4/EBC_SDDO4/SDMMC2_CMD_M0/I2S1_SDI0_M1/VOP_BT656_D4_M1/GPIO3_D2_d"
+    ],
+    "AC1": [
+      185,
+      337.4322440944882,
+      "CIF_D5/EBC_SDDO5/SDMMC2_CLK_M0/I2S1_SDI1_M1/VOP_BT656_D5_M1/GPIO3_D3_d"
+    ],
+    "AA1": [
+      186,
+      300.61181102362207,
+      "CIF_D6/EBC_SDDO6/SDMMC2_DET_M0/I2S1_SDI2_M1/VOP_BT656_D6_M1/GPIO3_D4_d"
+    ],
+    "AA5": [
+      187,
+      189.99807086614175,
+      "CIF_D7/EBC_SDDO7/SDMMC2_PWREN_M0/I2S1_SDI3_M1/VOP_BT656_D7_M1/GPIO3_D5_d"
+    ],
+    "Y6": [
+      188,
+      171.0868503937008,
+      "CIF_D8/EBC_SDDO8/GMAC1_TXD2_M1/UART1_TX_M1/PDM_CLK0_M1/GPIO3_D6_d"
+    ],
+    "Y5": [
+      189,
+      188.7104724409449,
+      "CIF_D9/EBC_SDDO9/GMAC1_TXD3_M1/UART1_RX_M1/PDM_SDI0_M1/GPIO3_D7_d"
+    ],
+    "AA3": [
+      190,
+      249.8062598425197,
+      "CIF_D10/EBC_SDDO10/GMAC1_TXCLK_M1/PDM_CLK1_M1/GPIO4_A0_d"
+    ],
+    "AA2": [
+      191,
+      277.199251968504,
+      "CIF_D11/EBC_SDDO11/GMAC1_RXD2_M1/PDM_SDI1_M1/GPIO4_A1_d"
+    ],
+    "Y4": [
+      192,
+      248.78992125984254,
+      "CIF_D12/EBC_SDDO12/GMAC1_RXD3_M1/UART7_TX_M2/PDM_SDI2_M1/GPIO4_A2_d"
+    ],
+    "Y3": [
+      193,
+      243.8596062992126,
+      "CIF_D13/EBC_SDDO13/GMAC1_RXCLK_M1/UART7_RX_M2/PDM_SDI3_M1/GPIO4_A3_d"
+    ],
+    "Y2": [
+      194,
+      284.3055511811024,
+      "CIF_D14/EBC_SDDO14/GMAC1_TXD0_M1/UART9_TX_M2/I2S2_LRCK_TX_M1/GPIO4_A4_d"
+    ],
+    "Y1": [
+      195,
+      287.7188188976378,
+      "CIF_D15/EBC_SDDO15/GMAC1_TXD1_M1/UART9_RX_M2/I2S2_LRCK_RX_M1/GPIO4_A5_d"
+    ],
+    "W2": [
+      196,
+      281.4785826771654,
+      "ISP_FLASHTRIGOUT/EBC_SDCE0/GMAC1_TXEN_M1/SPI3_CS0_M0/I2S1_SCLK_RX_M1/GPIO4_A6_d"
+    ],
+    "W1": [
+      197,
+      287.25917322834647,
+      "CAM_CLKOUT0/EBC_SDCE1/GMAC1_RXD0_M1/SPI3_CS1_M0/I2S1_LRCK_RX_M1/GPIO4_A7_d"
+    ],
+    "V7": [
+      198,
+      150.89023622047245,
+      "CAM_CLKOUT1/EBC_SDCE2/GMAC1_RXD1_M1/SPI3_MISO_M0/I2S1_SDO1_M1/GPIO4_B0_d"
+    ],
+    "V2": [
+      199,
+      269.65602362204726,
+      "ISP_PRELIGHT_TRIG/EBC_SDCE3/GMAC1_RXDV_CRS_M1/I2S1_SDO2_M1/GPIO4_B1_d"
+    ],
+    "V4": [
+      200,
+      207.81909448818897,
+      "I2C4_SDA_M0/EBC_VCOM/GMAC1_RXER_M1/SPI3_MOSI_M0/I2S2_SDI_M1/GPIO4_B2_d"
+    ],
+    "V1": [
+      201,
+      289.8613385826772,
+      "I2C4_SCL_M0/EBC_GDOE/ETH1_REFCLKO_25M_M1/SPI3_CLK_M0/I2S2_SDO_M1/GPIO4_B3_d"
+    ],
+    "V6": [
+      202,
+      168.7161417322835,
+      "I2C2_SDA_M1/EBC_GDSP/CAN2_RX_M0/ISP_FLASH_TRIGIN/VOP_BT656_CLK_M1/GPIO4_B4_d"
+    ],
+    "V5": [
+      203,
+      205.70874015748035,
+      "I2C2_SCL_M1/EBC_SDSHR/CAN2_TX_M0/I2S1_SDO3_M1/GPIO4_B5_d"
+    ],
+    "U5": [
+      204,
+      152.40248031496066,
+      "CIF_HREF/EBC_SDLE/GMAC1_MDC_M1/UART1_RTSn_M1/I2S2_MCLK_M1/GPIO4_B6_d"
+    ],
+    "U4": [
+      205,
+      233.11874015748035,
+      "CIF_VSYNC/EBC_SDOE/GMAC1_MDIO_M1/I2S2_SCLK_TX_M1/GPIO4_B7_d"
+    ],
+    "U3": [
+      206,
+      222.6982283464567,
+      "CIF_CLKOUT/EBC_GDCLK/PWM11_IR_M1/GPIO4_C0_d"
+    ],
+    "U2": [
+      207,
+      243.75496062992127,
+      "CIF_CLKIN/EBC_SDCLK/GMAC1_MCLKINOUT_M1/UART1_CTSn_M1/I2S2_SCLK_RX_M1/GPIO4_C1_d"
+    ],
+    "AF8": [
+      209,
+      295.61681102362206,
+      "PWM14_M1/SPI3_CLK_M1/CAN1_RX_M1/PCIE30X2_CLKREQn_M2/I2S3_MCLK_M1/GPIO4_C2_d"
+    ],
+    "AA11": [
+      210,
+      141.34692913385828,
+      "PWM15_IR_M1/SPI3_MOSI_M1/CAN1_TX_M1/PCIE30X2_WAKEn_M2/I2S3_SCLK_M1/GPIO4_C3_d"
+    ],
+    "AH7": [
+      211,
+      355.5987795275591,
+      "EDP_HPDIN_M0/SPDIF_TX_M2/SATA2_ACT_LED/PCIE30X2_PERSTn_M2/I2S3_LRCK_M1/GPIO4_C4_d"
+    ],
+    "AD8": [
+      212,
+      250.59330708661417,
+      "PWM12_M1/SPI3_MISO_M1/SATA1_ACT_LED/UART9_TX_M1/I2S3_SDO_M1/GPIO4_C5_d"
+    ],
+    "AE8": [
+      213,
+      274.6154330708662,
+      "PWM13_M1/SPI3_CS0_M1/SATA0_ACT_LED/UART9_RX_M1/I2S3_SDI_M1/GPIO4_C6_d"
+    ],
+    "AG8": [
+      214,
+      326.209842519685,
+      "HDMITX_SCL/I2C5_SCL_M1/GPIO4_C7_u"
+    ],
+    "AG7": [
+      215,
+      328.7717322834646,
+      "HDMITX_SDA/I2C5_SDA_M1/GPIO4_D0_u"
+    ],
+    "AH6": [
+      216,
+      358.6702362204725,
+      "HDMITX_CEC_M0/SPI3_CS1_M1/GPIO4_D1_u"
+    ],
+    "AB9": [
+      217,
+      167.55240157480316,
+      "GPIO4_D2_d"
+    ],
+    "AG12": [
+      219,
+      317.6948818897638,
+      "MIPI_CSI_RX_D0P"
+    ],
+    "AH12": [
+      220,
+      326.24511811023626,
+      "MIPI_CSI_RX_D0N"
+    ],
+    "AG11": [
+      221,
+      328.53307086614177,
+      "MIPI_CSI_RX_D1P"
+    ],
+    "AH11": [
+      222,
+      332.8038976377953,
+      "MIPI_CSI_RX_D1N"
+    ],
+    "AE11": [
+      223,
+      253.6696850393701,
+      "MIPI_CSI_RX_D2P"
+    ],
+    "AD11": [
+      224,
+      259.26645669291344,
+      "MIPI_CSI_RX_D2N"
+    ],
+    "AD9": [
+      225,
+      269.8578346456693,
+      "MIPI_CSI_RX_D3P"
+    ],
+    "AE9": [
+      226,
+      275.6147244094488,
+      "MIPI_CSI_RX_D3N"
+    ],
+    "AG10": [
+      227,
+      338.19515748031495,
+      "MIPI_CSI_RX_CLK0P"
+    ],
+    "AH10": [
+      228,
+      342.42688976377957,
+      "MIPI_CSI_RX_CLK0N"
+    ],
+    "AG9": [
+      229,
+      348.45728346456696,
+      "MIPI_CSI_RX_CLK1P"
+    ],
+    "AH9": [
+      230,
+      351.90366141732284,
+      "MIPI_CSI_RX_CLK1N"
+    ],
+    "AG22": [
+      232,
+      339.1551968503937,
+      "HDMI_TX_D2P"
+    ],
+    "AH22": [
+      233,
+      339.5073622047244,
+      "HDMI_TX_D2N"
+    ],
+    "AG21": [
+      234,
+      332.56618110236224,
+      "HDMI_TX_D1P"
+    ],
+    "AH21": [
+      235,
+      330.12555118110237,
+      "HDMI_TX_D1N"
+    ],
+    "AG20": [
+      236,
+      321.6992913385827,
+      "HDMI_TX_D0P"
+    ],
+    "AH20": [
+      237,
+      318.49629921259844,
+      "HDMI_TX_D0N"
+    ],
+    "AH19": [
+      238,
+      322.2129921259843,
+      "HDMI_TX_CLKP"
+    ],
+    "AG19": [
+      239,
+      307.10503937007877,
+      "HDMI_TX_CLKN"
+    ],
+    "AH17": [
+      241,
+      297.41090551181105,
+      "MIPI_DSI_TX0_D0P/LVDS_TX0_D0P"
+    ],
+    "AG17": [
+      242,
+      303.23472440944886,
+      "MIPI_DSI_TX0_D0N/LVDS_TX0_D0N"
+    ],
+    "AH16": [
+      243,
+      303.93720472440947,
+      "MIPI_DSI_TX0_D1P/LVDS_TX0_D1P"
+    ],
+    "AG16": [
+      244,
+      307.2264566929134,
+      "MIPI_DSI_TX0_D1N/LVDS_TX0_D1N"
+    ],
+    "AH14": [
+      245,
+      322.3392125984252,
+      "MIPI_DSI_TX0_D2P/LVDS_TX0_D2P"
+    ],
+    "AG14": [
+      246,
+      326.7414566929134,
+      "MIPI_DSI_TX0_D2N/LVDS_TX0_D2N"
+    ],
+    "AH13": [
+      247,
+      349.24901574803147,
+      "MIPI_DSI_TX0_D3P/LVDS_TX0_D3P"
+    ],
+    "AG13": [
+      248,
+      353.7667716535433,
+      "MIPI_DSI_TX0_D3N/LVDS_TX0_D3N"
+    ],
+    "AH15": [
+      249,
+      310.29236220472444,
+      "MIPI_DSI_TX0_CLKP/LVDS_TX0_CLKP"
+    ],
+    "AG15": [
+      250,
+      309.7796850393701,
+      "MIPI_DSI_TX0_CLKN/LVDS_TX0_CLKN"
+    ],
+    "AD18": [
+      252,
+      271.93590551181103,
+      "MIPI_DSI_TX1_D0P"
+    ],
+    "AE18": [
+      253,
+      277.06295275590554,
+      "MIPI_DSI_TX1_D0N"
+    ],
+    "AD17": [
+      254,
+      227.70728346456696,
+      "MIPI_DSI_TX1_D1P"
+    ],
+    "AC17": [
+      255,
+      220.39003937007877,
+      "MIPI_DSI_TX1_D1N"
+    ],
+    "AD14": [
+      256,
+      196.62271653543306,
+      "MIPI_DSI_TX1_D2P"
+    ],
+    "AC14": [
+      257,
+      197.90413385826773,
+      "MIPI_DSI_TX1_D2N"
+    ],
+    "AD12": [
+      258,
+      226.07169291338582,
+      "MIPI_DSI_TX1_D3P"
+    ],
+    "AE12": [
+      259,
+      237.62110236220474,
+      "MIPI_DSI_TX1_D3N"
+    ],
+    "AD15": [
+      260,
+      219.65078740157483,
+      "MIPI_DSI_TX1_CLKP"
+    ],
+    "AE15": [
+      261,
+      224.98019685039372,
+      "MIPI_DSI_TX1_CLKN"
+    ],
+    "J28": [
+      263,
+      238.75161417322838,
+      "EDP_TX_D0P"
+    ],
+    "K27": [
+      264,
+      250.21881889763782,
+      "EDP_TX_D0N"
+    ],
+    "K28": [
+      265,
+      220.3547637795276,
+      "EDP_TX_D1P"
+    ],
+    "L27": [
+      266,
+      228.56712598425196,
+      "EDP_TX_D1N"
+    ],
+    "L28": [
+      267,
+      225.32531496062992,
+      "EDP_TX_D2P"
+    ],
+    "M27": [
+      268,
+      234.57988188976378,
+      "EDP_TX_D2N"
+    ],
+    "M28": [
+      269,
+      229.2250787401575,
+      "EDP_TX_D3P"
+    ],
+    "N27": [
+      270,
+      234.21452755905514,
+      "EDP_TX_D3N"
+    ],
+    "L25": [
+      271,
+      136.31051181102362,
+      "EDP_TX_AUXP"
+    ],
+    "M25": [
+      272,
+      138.73405511811023,
+      "EDP_TX_AUXN"
+    ],
+    "P27": [
+      274,
+      222.11984251968505,
+      "USB3_OTG0_DP"
+    ],
+    "P28": [
+      275,
+      221.42539370078742,
+      "USB3_OTG0_DM"
+    ],
+    "P24": [
+      276,
+      141.391062992126,
+      "USB3_HOST1_DP"
+    ],
+    "P25": [
+      277,
+      145.46035433070867,
+      "USB3_HOST1_DM"
+    ],
+    "T28": [
+      278,
+      269.6081496062992,
+      "USB3_OTG0_SSTXP/SATA0_TXP"
+    ],
+    "T27": [
+      279,
+      276.8587007874016,
+      "USB3_OTG0_SSTXN/SATA0_TXN"
+    ],
+    "R28": [
+      280,
+      219.7266535433071,
+      "USB3_OTG0_SSRXP/SATA0_RXP"
+    ],
+    "R27": [
+      281,
+      205.59062992125988,
+      "USB3_OTG0_SSRXN/SATA0_RXN"
+    ],
+    "V28": [
+      282,
+      269.00208661417327,
+      "USB3_HOST1_SSTXP/SATA1_TXP/QSGMII_TXP_M0"
+    ],
+    "V27": [
+      283,
+      267.2429133858268,
+      "USB3_HOST1_SSTXN/SATA1_TXN/QSGMII_TXN_M0"
+    ],
+    "U28": [
+      284,
+      236.1973228346457,
+      "USB3_HOST1_SSRXP/SATA1_RXP/QSGMII_RXP_M0"
+    ],
+    "U27": [
+      285,
+      238.1234251968504,
+      "USB3_HOST1_SSRXN/SATA1_RXN/QSGMII_RXN_M0"
+    ],
+    "W27": [
+      286,
+      274.938937007874,
+      "PCIE20_TXP/SATA2_TXP/QSGMII_TXP_M1"
+    ],
+    "W28": [
+      287,
+      284.38188976377955,
+      "PCIE20_TXN/SATA2_TXN/QSGMII_TXN_M1"
+    ],
+    "Y27": [
+      288,
+      277.63511811023625,
+      "PCIE20_RXP/SATA2_RXP/QSGMII_RXP_M1"
+    ],
+    "Y28": [
+      289,
+      286.60996062992126,
+      "PCIE20_RXN/SATA2_RXN/QSGMII_RXN_M1"
+    ],
+    "V24": [
+      290,
+      161.43846456692916,
+      "PCIE20_REFCLKP"
+    ],
+    "V25": [
+      291,
+      168.85287401574806,
+      "PCIE20_REFCLKN"
+    ],
+    "R24": [
+      292,
+      134.70759842519686,
+      "MULTI_PHY0_REFCLKP"
+    ],
+    "R25": [
+      293,
+      147.7488976377953,
+      "MULTI_PHY0_REFCLKN"
+    ],
+    "U25": [
+      294,
+      161.32133858267716,
+      "MULTI_PHY1_REFCLKP"
+    ],
+    "U24": [
+      295,
+      161.10452755905513,
+      "MULTI_PHY1_REFCLKN"
+    ],
+    "R2": [
+      297,
+      258.0323228346457,
+      "USB2_HOST2_DP"
+    ],
+    "R1": [
+      298,
+      252.47405511811027,
+      "USB2_HOST2_DM"
+    ],
+    "T2": [
+      299,
+      258.75917322834647,
+      "USB2_HOST3_DP"
+    ],
+    "T1": [
+      300,
+      254.60358267716535,
+      "USB2_HOST3_DM"
+    ],
+    "AA28": [
+      302,
+      276.8945275590551,
+      "PCIE30_TX0P"
+    ],
+    "AA27": [
+      303,
+      282.72287401574806,
+      "PCIE30_TX0N"
+    ],
+    "AB28": [
+      304,
+      300.14358267716534,
+      "PCIE30_TX1P"
+    ],
+    "AB27": [
+      305,
+      292.77696850393704,
+      "PCIE30_TX1N"
+    ],
+    "AC28": [
+      306,
+      296.6035826771654,
+      "PCIE30_RX0P"
+    ],
+    "AC27": [
+      307,
+      300.6165748031496,
+      "PCIE30_RX0N"
+    ],
+    "AD28": [
+      308,
+      336.44015748031495,
+      "PCIE30_RX1P"
+    ],
+    "AD27": [
+      309,
+      329.3688582677165,
+      "PCIE30_RX1N"
+    ],
+    "Y25": [
+      310,
+      260.47342519685037,
+      "PCIE30_REFCLKP_IN"
+    ],
+    "AA25": [
+      311,
+      246.94322834645672,
+      "PCIE30_REFCLKN_IN"
+    ]
+  },
+  "groups": [
+    {
+      "id": "A0",
+      "title": "A · Byte 0",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "G1",
+          "LPDDR4_DQS0P_A"
+        ],
+        [
+          "G2",
+          "LPDDR4_DQS0N_A"
+        ],
+        [
+          "F2",
+          "LPDDR4_DQ0_A"
+        ],
+        [
+          "E1",
+          "LPDDR4_DQ1_A"
+        ],
+        [
+          "E2",
+          "LPDDR4_DQ2_A"
+        ],
+        [
+          "D1",
+          "LPDDR4_DQ3_A"
+        ],
+        [
+          "J1",
+          "LPDDR4_DQ4_A"
+        ],
+        [
+          "J2",
+          "LPDDR4_DQ5_A"
+        ],
+        [
+          "H1",
+          "LPDDR4_DQ6_A"
+        ],
+        [
+          "H4",
+          "LPDDR4_DQ7_A"
+        ],
+        [
+          "H5",
+          "LPDDR4_DM0_A"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "G1"
+          ],
+          [
+            "G2"
+          ]
+        ],
+        [
+          "strobe",
+          [
+            "G1",
+            "G2"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "F2"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "E1"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "E2"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "D1"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "J1"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "J2"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "H1"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "H4"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "H5"
+          ],
+          [
+            "G1",
+            "G2"
+          ]
+        ]
+      ],
+      "note": "通道 A · DQ0～DQ7、DM0 与 DQS0 同组。DQS 与 CLK 的检查还需录入同通道时钟。DQ 和 DM 优先缩短，不建议为追求零差值刻意绕线。"
+    },
+    {
+      "id": "A1",
+      "title": "A · Byte 1",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "L2",
+          "LPDDR4_DQS1P_A"
+        ],
+        [
+          "L1",
+          "LPDDR4_DQS1N_A"
+        ],
+        [
+          "M1",
+          "LPDDR4_DQ8_A"
+        ],
+        [
+          "N2",
+          "LPDDR4_DQ9_A"
+        ],
+        [
+          "L7",
+          "LPDDR4_DQ10_A"
+        ],
+        [
+          "L6",
+          "LPDDR4_DQ11_A"
+        ],
+        [
+          "K2",
+          "LPDDR4_DQ12_A"
+        ],
+        [
+          "J6",
+          "LPDDR4_DQ13_A"
+        ],
+        [
+          "J7",
+          "LPDDR4_DQ14_A"
+        ],
+        [
+          "L4",
+          "LPDDR4_DQ15_A"
+        ],
+        [
+          "J4",
+          "LPDDR4_DM1_A"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "L2"
+          ],
+          [
+            "L1"
+          ]
+        ],
+        [
+          "strobe",
+          [
+            "L2",
+            "L1"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "M1"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "N2"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "L7"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "L6"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "K2"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "J6"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "J7"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "L4"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "J4"
+          ],
+          [
+            "L2",
+            "L1"
+          ]
+        ]
+      ],
+      "note": "通道 A · DQ8～DQ15、DM1 与 DQS1 同组。DQS 与 CLK 的检查还需录入同通道时钟。DQ 和 DM 优先缩短，不建议为追求零差值刻意绕线。"
+    },
+    {
+      "id": "B0",
+      "title": "B · Byte 0",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "A11",
+          "LPDDR4_DQS0P_B"
+        ],
+        [
+          "B11",
+          "LPDDR4_DQS0N_B"
+        ],
+        [
+          "B10",
+          "LPDDR4_DQ0_B"
+        ],
+        [
+          "A9",
+          "LPDDR4_DQ1_B"
+        ],
+        [
+          "D12",
+          "LPDDR4_DQ2_B"
+        ],
+        [
+          "E12",
+          "LPDDR4_DQ3_B"
+        ],
+        [
+          "A12",
+          "LPDDR4_DQ4_B"
+        ],
+        [
+          "D15",
+          "LPDDR4_DQ5_B"
+        ],
+        [
+          "E15",
+          "LPDDR4_DQ6_B"
+        ],
+        [
+          "E14",
+          "LPDDR4_DQ7_B"
+        ],
+        [
+          "D14",
+          "LPDDR4_DM0_B"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "A11"
+          ],
+          [
+            "B11"
+          ]
+        ],
+        [
+          "strobe",
+          [
+            "A11",
+            "B11"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "B10"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "A9"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "D12"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "E12"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "A12"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "D15"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "E15"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "E14"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "D14"
+          ],
+          [
+            "A11",
+            "B11"
+          ]
+        ]
+      ],
+      "note": "通道 B · DQ0～DQ7、DM0 与 DQS0 同组。DQS 与 CLK 的检查还需录入同通道时钟。DQ 和 DM 优先缩短，不建议为追求零差值刻意绕线。"
+    },
+    {
+      "id": "B1",
+      "title": "B · Byte 1",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "B15",
+          "LPDDR4_DQS1P_B"
+        ],
+        [
+          "A15",
+          "LPDDR4_DQS1N_B"
+        ],
+        [
+          "A16",
+          "LPDDR4_DQ8_B"
+        ],
+        [
+          "B17",
+          "LPDDR4_DQ9_B"
+        ],
+        [
+          "A17",
+          "LPDDR4_DQ10_B"
+        ],
+        [
+          "B18",
+          "LPDDR4_DQ11_B"
+        ],
+        [
+          "B13",
+          "LPDDR4_DQ12_B"
+        ],
+        [
+          "A13",
+          "LPDDR4_DQ13_B"
+        ],
+        [
+          "D17",
+          "LPDDR4_DQ14_B"
+        ],
+        [
+          "B14",
+          "LPDDR4_DQ15_B"
+        ],
+        [
+          "E17",
+          "LPDDR4_DM1_B"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "B15"
+          ],
+          [
+            "A15"
+          ]
+        ],
+        [
+          "strobe",
+          [
+            "B15",
+            "A15"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "A16"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "B17"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "A17"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "B18"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "B13"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "A13"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "D17"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "B14"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ],
+        [
+          "byte",
+          [
+            "E17"
+          ],
+          [
+            "B15",
+            "A15"
+          ]
+        ]
+      ],
+      "note": "通道 B · DQ8～DQ15、DM1 与 DQS1 同组。DQS 与 CLK 的检查还需录入同通道时钟。DQ 和 DM 优先缩短，不建议为追求零差值刻意绕线。"
+    },
+    {
+      "id": "caA",
+      "title": "A · CLK / CA",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "B4",
+          "LPDDR4_CLKP_A"
+        ],
+        [
+          "A4",
+          "LPDDR4_CLKN_A"
+        ],
+        [
+          "C2",
+          "LPDDR4_A0_A"
+        ],
+        [
+          "B1",
+          "LPDDR4_A1_A"
+        ],
+        [
+          "E4",
+          "LPDDR4_A2_A"
+        ],
+        [
+          "C4",
+          "LPDDR4_A3_A"
+        ],
+        [
+          "C5",
+          "LPDDR4_A4_A"
+        ],
+        [
+          "D5",
+          "LPDDR4_A5_A"
+        ],
+        [
+          "B3",
+          "LPDDR4_CKE0_A"
+        ],
+        [
+          "F4",
+          "LPDDR4_CKE1_A"
+        ],
+        [
+          "A2",
+          "LPDDR4_CS0n_A"
+        ],
+        [
+          "B2",
+          "LPDDR4_CS1n_A"
+        ],
+        [
+          "C1",
+          "LPDDR4_ODT0_CA_A"
+        ],
+        [
+          "F7",
+          "LPDDR4_ODT1_CA_A"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "B4"
+          ],
+          [
+            "A4"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "C2"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "B1"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "E4"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "C4"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "C5"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "D5"
+          ],
+          [
+            "B4",
+            "A4"
+          ]
+        ]
+      ],
+      "note": "CA 自动比较仅覆盖 A0～A5。CKE、CS 和 ODT 的接法与适用性按实际颗粒、Rank 和模板单独核对。"
+    },
+    {
+      "id": "caB",
+      "title": "B · CLK / CA",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "B6",
+          "LPDDR4_CLKP_B"
+        ],
+        [
+          "A5",
+          "LPDDR4_CLKN_B"
+        ],
+        [
+          "B8",
+          "LPDDR4_A0_B"
+        ],
+        [
+          "A7",
+          "LPDDR4_A1_B"
+        ],
+        [
+          "E11",
+          "LPDDR4_A2_B"
+        ],
+        [
+          "D9",
+          "LPDDR4_A3_B"
+        ],
+        [
+          "E9",
+          "LPDDR4_A4_B"
+        ],
+        [
+          "B7",
+          "LPDDR4_A5_B"
+        ],
+        [
+          "D6",
+          "LPDDR4_CKE0_B"
+        ],
+        [
+          "E6",
+          "LPDDR4_CKE1_B"
+        ],
+        [
+          "D8",
+          "LPDDR4_CS0n_B"
+        ],
+        [
+          "E8",
+          "LPDDR4_CS1n_B"
+        ],
+        [
+          "A8",
+          "LPDDR4_ODT0_CA_B"
+        ],
+        [
+          "F8",
+          "LPDDR4_ODT1_CA_B"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "B6"
+          ],
+          [
+            "A5"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "B8"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "A7"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "E11"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "D9"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "E9"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ],
+        [
+          "ca",
+          [
+            "B7"
+          ],
+          [
+            "B6",
+            "A5"
+          ]
+        ]
+      ],
+      "note": "CA 自动比较仅覆盖 A0～A5。CKE、CS 和 ODT 的接法与适用性按实际颗粒、Rank 和模板单独核对。"
+    },
+    {
+      "id": "reset",
+      "title": "RESET",
+      "mode": "memory",
+      "rule": "lp4",
+      "pins": [
+        [
+          "F11",
+          "LPDDR4_RESETn"
+        ]
+      ],
+      "checks": [],
+      "note": "仅记录长度。RESET 滤波电容靠近颗粒管脚，另核对上电与复位时序。"
+    },
+    {
+      "id": "csi",
+      "title": "CSI RX",
+      "mode": "pair",
+      "rule": "csi",
+      "pins": [
+        [
+          "AG12",
+          "MIPI_CSI_RX_D0P"
+        ],
+        [
+          "AH12",
+          "MIPI_CSI_RX_D0N"
+        ],
+        [
+          "AG11",
+          "MIPI_CSI_RX_D1P"
+        ],
+        [
+          "AH11",
+          "MIPI_CSI_RX_D1N"
+        ],
+        [
+          "AE11",
+          "MIPI_CSI_RX_D2P"
+        ],
+        [
+          "AD11",
+          "MIPI_CSI_RX_D2N"
+        ],
+        [
+          "AD9",
+          "MIPI_CSI_RX_D3P"
+        ],
+        [
+          "AE9",
+          "MIPI_CSI_RX_D3N"
+        ],
+        [
+          "AG10",
+          "MIPI_CSI_RX_CLK0P"
+        ],
+        [
+          "AH10",
+          "MIPI_CSI_RX_CLK0N"
+        ],
+        [
+          "AG9",
+          "MIPI_CSI_RX_CLK1P"
+        ],
+        [
+          "AH9",
+          "MIPI_CSI_RX_CLK1N"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "AG12"
+          ],
+          [
+            "AH12"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AG11"
+          ],
+          [
+            "AH11"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AE11"
+          ],
+          [
+            "AD11"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AD9"
+          ],
+          [
+            "AE9"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AG10"
+          ],
+          [
+            "AH10"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AG9"
+          ],
+          [
+            "AH9"
+          ]
+        ]
+      ],
+      "note": "按可能的接口列出候选信号。仅核查下表列出的长度差，另按已启用接口复核总长、阻抗、线距及对间约束。"
+    },
+    {
+      "id": "dsi0",
+      "title": "DSI TX0",
+      "mode": "pair",
+      "rule": "dsi",
+      "pins": [
+        [
+          "AH17",
+          "MIPI_DSI_TX0_D0P"
+        ],
+        [
+          "AG17",
+          "MIPI_DSI_TX0_D0N"
+        ],
+        [
+          "AH16",
+          "MIPI_DSI_TX0_D1P"
+        ],
+        [
+          "AG16",
+          "MIPI_DSI_TX0_D1N"
+        ],
+        [
+          "AH14",
+          "MIPI_DSI_TX0_D2P"
+        ],
+        [
+          "AG14",
+          "MIPI_DSI_TX0_D2N"
+        ],
+        [
+          "AH13",
+          "MIPI_DSI_TX0_D3P"
+        ],
+        [
+          "AG13",
+          "MIPI_DSI_TX0_D3N"
+        ],
+        [
+          "AH15",
+          "MIPI_DSI_TX0_CLKP"
+        ],
+        [
+          "AG15",
+          "MIPI_DSI_TX0_CLKN"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "AH17"
+          ],
+          [
+            "AG17"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AH16"
+          ],
+          [
+            "AG16"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AH14"
+          ],
+          [
+            "AG14"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AH13"
+          ],
+          [
+            "AG13"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AH15"
+          ],
+          [
+            "AG15"
+          ]
+        ]
+      ],
+      "note": "按可能的接口列出候选信号。仅核查下表列出的长度差，另按已启用接口复核总长、阻抗、线距及对间约束。"
+    },
+    {
+      "id": "dsi1",
+      "title": "DSI TX1",
+      "mode": "pair",
+      "rule": "dsi",
+      "pins": [
+        [
+          "AD18",
+          "MIPI_DSI_TX1_D0P"
+        ],
+        [
+          "AE18",
+          "MIPI_DSI_TX1_D0N"
+        ],
+        [
+          "AD17",
+          "MIPI_DSI_TX1_D1P"
+        ],
+        [
+          "AC17",
+          "MIPI_DSI_TX1_D1N"
+        ],
+        [
+          "AD14",
+          "MIPI_DSI_TX1_D2P"
+        ],
+        [
+          "AC14",
+          "MIPI_DSI_TX1_D2N"
+        ],
+        [
+          "AD12",
+          "MIPI_DSI_TX1_D3P"
+        ],
+        [
+          "AE12",
+          "MIPI_DSI_TX1_D3N"
+        ],
+        [
+          "AD15",
+          "MIPI_DSI_TX1_CLKP"
+        ],
+        [
+          "AE15",
+          "MIPI_DSI_TX1_CLKN"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "AD18"
+          ],
+          [
+            "AE18"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AD17"
+          ],
+          [
+            "AC17"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AD14"
+          ],
+          [
+            "AC14"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AD12"
+          ],
+          [
+            "AE12"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AD15"
+          ],
+          [
+            "AE15"
+          ]
+        ]
+      ],
+      "note": "按可能的接口列出候选信号。仅核查下表列出的长度差，另按已启用接口复核总长、阻抗、线距及对间约束。"
+    },
+    {
+      "id": "hdmi",
+      "title": "HDMI TX",
+      "mode": "pair",
+      "rule": "hdmi",
+      "pins": [
+        [
+          "AG22",
+          "HDMI_TX_D2P"
+        ],
+        [
+          "AH22",
+          "HDMI_TX_D2N"
+        ],
+        [
+          "AG21",
+          "HDMI_TX_D1P"
+        ],
+        [
+          "AH21",
+          "HDMI_TX_D1N"
+        ],
+        [
+          "AG20",
+          "HDMI_TX_D0P"
+        ],
+        [
+          "AH20",
+          "HDMI_TX_D0N"
+        ],
+        [
+          "AH19",
+          "HDMI_TX_CLKP"
+        ],
+        [
+          "AG19",
+          "HDMI_TX_CLKN"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "AG22"
+          ],
+          [
+            "AH22"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AG21"
+          ],
+          [
+            "AH21"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AG20"
+          ],
+          [
+            "AH20"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "AH19"
+          ],
+          [
+            "AG19"
+          ]
+        ],
+        [
+          "clock",
+          [
+            "AG22",
+            "AH22"
+          ],
+          [
+            "AH19",
+            "AG19"
+          ]
+        ],
+        [
+          "clock",
+          [
+            "AG21",
+            "AH21"
+          ],
+          [
+            "AH19",
+            "AG19"
+          ]
+        ],
+        [
+          "clock",
+          [
+            "AG20",
+            "AH20"
+          ],
+          [
+            "AH19",
+            "AG19"
+          ]
+        ]
+      ],
+      "note": "按可能的接口列出候选信号。仅核查下表列出的长度差，另按已启用接口复核总长、阻抗、线距及对间约束。"
+    },
+    {
+      "id": "usb2",
+      "title": "USB · D±",
+      "mode": "pair",
+      "rule": "usb2",
+      "pins": [
+        [
+          "P27",
+          "USB3_OTG0_DP"
+        ],
+        [
+          "P28",
+          "USB3_OTG0_DM"
+        ],
+        [
+          "P24",
+          "USB3_HOST1_DP"
+        ],
+        [
+          "P25",
+          "USB3_HOST1_DM"
+        ],
+        [
+          "R2",
+          "USB2_HOST2_DP"
+        ],
+        [
+          "R1",
+          "USB2_HOST2_DM"
+        ],
+        [
+          "T2",
+          "USB2_HOST3_DP"
+        ],
+        [
+          "T1",
+          "USB2_HOST3_DM"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "P27"
+          ],
+          [
+            "P28"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "P24"
+          ],
+          [
+            "P25"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "R2"
+          ],
+          [
+            "R1"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "T2"
+          ],
+          [
+            "T1"
+          ]
+        ]
+      ],
+      "note": "按可能的接口列出候选信号。仅核查下表列出的长度差，另按已启用接口复核总长、阻抗、线距及对间约束。"
+    },
+    {
+      "id": "usb3",
+      "title": "USB · SS",
+      "mode": "pair",
+      "rule": "usb3",
+      "pins": [
+        [
+          "T28",
+          "USB3_OTG0_SSTXP"
+        ],
+        [
+          "T27",
+          "USB3_OTG0_SSTXN"
+        ],
+        [
+          "R28",
+          "USB3_OTG0_SSRXP"
+        ],
+        [
+          "R27",
+          "USB3_OTG0_SSRXN"
+        ],
+        [
+          "V28",
+          "USB3_HOST1_SSTXP"
+        ],
+        [
+          "V27",
+          "USB3_HOST1_SSTXN"
+        ],
+        [
+          "U28",
+          "USB3_HOST1_SSRXP"
+        ],
+        [
+          "U27",
+          "USB3_HOST1_SSRXN"
+        ]
+      ],
+      "checks": [
+        [
+          "skew",
+          [
+            "T28"
+          ],
+          [
+            "T27"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "R28"
+          ],
+          [
+            "R27"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "V28"
+          ],
+          [
+            "V27"
+          ]
+        ],
+        [
+          "skew",
+          [
+            "U28"
+          ],
+          [
+            "U27"
+          ]
+        ],
+        [
+          "between",
+          [
+            "T28",
+            "T27"
+          ],
+          [
+            "R28",
+            "R27"
+          ]
+        ],
+        [
+          "between",
+          [
+            "V28",
+            "V27"
+          ],
+          [
+            "U28",
+            "U27"
+          ]
+        ]
+      ],
+      "note": "按可能的接口列出候选信号。仅核查下表列出的长度差，另按已启用接口复核总长、阻抗、线距及对间约束。"
+    }
+  ]
+}

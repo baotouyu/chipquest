@@ -1,0 +1,77 @@
+.asl,.asl *{min-width:0}
+.asl{font-size:14px;overflow-wrap:anywhere}
+.asl .panel{background:var(--paper)}
+.asl-bar,.asl-strip,.asl-links,.asl-rule label,.asl-menu button,.asl-measured h3,.asl-cells label,.asl-controls [role=status]>div{display:flex;align-items:center;gap:9px}
+.asl-bar,.asl-strip,.asl-links,.asl-cells label,.asl-measured h3{flex-wrap:wrap}
+.asl .asl-bar{padding:13px 16px;margin-bottom:17px;background:#eeebff}
+.asl-bar h2,.asl-strip h2,.asl-measured h3{font-size:17px;margin:0;display:flex;gap:8px;align-items:center}
+.asl-bar h2{margin-right:10px}
+.asl small,.asl-note,.asl-source,.asl-ref,.asl-menu b{color:var(--muted);font-weight:500;font-size:12px}
+.asl-bar small,.asl-strip strong,.asl-measured h3 small{margin-left:auto}
+.asl-bar button{display:flex;align-items:center;gap:5px}
+.asl-layout{display:grid;grid-template-columns:clamp(248px,24%,318px) minmax(0,1fr);gap:16px;align-items:start}
+.asl-menu{position:sticky;top:10px}
+.asl-controls{padding:11px 13px;background:#f7f3ff}
+.asl-controls input{margin:0 0 10px}
+.asl-controls .lab-btn,.asl-context .lab-btn,.asl-wave .lab-btn,.asl-off .lab-btn{font-size:12px;padding:4px 8px}
+.asl-controls [role=status]{margin-top:13px;line-height:1.4}
+.asl-controls [role=status]>div,.asl-menu button{justify-content:space-between}
+.asl-menu nav{max-height:55vh;overflow-y:auto}
+.asl-menu nav button{width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px solid var(--line);background:transparent;font-weight:650;font-size:13px}
+.asl-menu nav button:hover{background:#eae6fc}
+.asl-menu nav button[aria-pressed=true]{background:#ffedb9;box-shadow:inset 4px 0 #99621a}
+.asl-menu nav button:focus-visible{outline-offset:-4px}
+.asl-menu b{white-space:nowrap;flex:none;font-weight:700}
+.asl-menu i{display:inline-block;width:7px;height:7px;background:#31927f;margin-right:6px;border-radius:2px;vertical-align:1px}
+.asl progress{display:block;width:100%;height:11px;border:1px solid #a7a1bd;border-radius:4px;margin:5px 0;background:#e8e4f3;overflow:hidden;accent-color:#298673}
+.asl progress::-webkit-progress-bar{background:#e8e4f3}
+.asl progress::-webkit-progress-value{background:#40b8a0;box-shadow:inset 0 2px #86e8cf}
+.asl-strip{background:#fff0ce;padding:13px 17px;border-bottom:var(--border);justify-content:space-between}
+.asl-strip strong{font:bold 16px Consolas,monospace}
+.asl-context{padding:13px 17px;border-bottom:1px dashed #bcb4ce}
+.asl-context p,.asl-rule p,.asl-cells p{line-height:1.7;margin:0}
+.asl-context .asl-links,.asl-off{font-size:13px;margin-top:9px}
+.asl-note{font-size:13px;line-height:1.65;margin:12px 17px}
+.asl-rules,.asl-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,306px),1fr));gap:11px;padding:0 16px 14px}
+.asl-rule,.asl-cells section{background:#fbfaff;border:1.5px solid #c4bcd7;border-radius:8px;padding:12px 14px;box-shadow:0 2px #e1dced}
+.asl-rule[data-checked=true]{background:#ecfaf4;border-color:#86b8ac}
+.asl-rule label{cursor:pointer;font-size:15px}
+.asl-rule input{margin:0;width:18px;height:18px;min-height:0;accent-color:#276d5f;flex:none}
+.asl-rule p,.asl-cells p{margin:7px 0;font-size:13px}
+.asl-source{line-height:1.8}
+.asl-source a,.asl-ref a{color:var(--accent);text-underline-offset:2px}
+.asl-rule summary,.asl-ref summary{cursor:pointer;font-weight:650;color:#55467c;margin-top:7px;font-size:13px}
+.asl-rule textarea{resize:vertical;width:100%;border:1px solid #9c93b5;border-radius:5px;font:inherit;padding:8px;margin-top:6px}
+.asl-footer{padding:0 16px 16px;justify-content:space-between}
+.asl-grid,.asl-wave-wrap{overflow-x:auto}
+.asl-grid table{min-width:825px;font-size:13px}
+.asl-grid td{vertical-align:middle;padding:8px 13px}
+.asl-grid small{display:block;margin:5px 0 0}
+.asl-grid td:nth-child(4){min-width:113px}
+.asl-grid [data-bad=true]{background:#ffeae4;color:#8b302d}
+.asl-grid [data-bad=true] progress::-webkit-progress-value{background:#e76853}
+.asl-traces{min-width:740px;padding:0 17px}
+.asl-wave{display:grid;grid-template-columns:152px minmax(200px,1fr) minmax(242px,36%);align-items:center;gap:12px;font-size:13px;border-bottom:1px solid var(--line);padding:9px 0}
+.asl-wave svg{display:block;width:100%;height:32px;background:linear-gradient(90deg,#d5cfe9 1px,transparent 1px) 0 0/calc(100% / var(--slots)) 100%,#f5f2fd}
+.asl-wave path{stroke:#4362a8;stroke-width:2.5;fill:none}
+.asl-wave:nth-child(odd) path{stroke:#188573}
+.asl-axis{display:grid;grid-template-columns:repeat(var(--slots),minmax(0,1fr));text-align:center;font:bold 13px Consolas,monospace}
+.asl-off,.asl-ref,.asl-measured h3{margin:13px 17px}
+.asl-measured{padding-top:2px;border-top:1px dashed #bcb4ce}
+.asl-cells label{font-size:13px;font-weight:650}
+.asl-cells input{flex:1 1 62px;max-width:120px;margin:0;min-height:32px}
+.asl-cells .asl-source{margin-top:10px}
+.asl-cells output{font-weight:bold;display:inline-block;border-radius:4px;background:#ece7ff;padding:1px 6px;margin-right:4px}
+.asl-cells output[data-tone=bad]{color:#8b302d;background:#ffe0da}
+.asl-cells output[data-tone=ok]{color:#186152;background:#c7f2e7}
+@media(max-width:760px){
+  .asl-layout{grid-template-columns:1fr}
+  .asl-menu{position:static}
+  .asl-menu nav{max-height:220px}
+  .asl-bar .lab-btn{padding:5px 7px;font-size:12px}
+  .asl-bar .sprite:not(h2 .sprite){display:none}
+  .asl-bar small{margin:0}
+  .asl-bar h2{width:100%}
+  .asl-strip,.asl-context{padding:12px}
+  .asl-rules,.asl-cells{padding:0 11px 14px}
+}

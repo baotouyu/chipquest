@@ -1,0 +1,962 @@
+{
+  "title": "RK809-5 · LPDDR4",
+  "note": "V5 规划为 USB-C 5 V 供电、LPDDR4。通道沿用 AIoT，已对照指南图 2-63。参考设计用 12 V 和 DDR4，需复核 VDC 分压、CPU 降压和 BUCK3 反馈。表 2-14 为模块峰值，不能直接相加当作整机峰值。",
+  "powerRefs": [
+    "board",
+    "aiot/5",
+    "aiot/6",
+    "pmic/32",
+    "datasheet/55",
+    "pinout",
+    "guide/62",
+    "guide/67"
+  ],
+  "rails": [
+    {
+      "id": "usb",
+      "parent": "",
+      "name": "USB-C 5 V",
+      "via": "适配器",
+      "v": 5,
+      "range": null,
+      "limit": null,
+      "mode": "input",
+      "slot": "直供负载",
+      "load": "Type-C 仅供电。这里填 5 V 直供的 USB、风扇等峰值总和，电源树的子路会自动折回。",
+      "design": "核对 CC 受电识别、输入保护、压降和 OTG 防反灌。V5 要求自动开机，参考板的 12 V VDC 检测分压需要重新设计。按指南 §2.2.3.5 核对 VDC 开机流程，不沿用图 2-63 的 12 V 输入级。",
+      "pins": [],
+      "refs": [
+        "guide/62",
+        "guide/63",
+        "board",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "cpu",
+      "parent": "usb",
+      "name": "VDD_CPU",
+      "via": "外部降压",
+      "v": 1.025,
+      "range": [
+        0.8,
+        1.2
+      ],
+      "limit": null,
+      "mode": "buck",
+      "slot": "2A",
+      "load": "CPU 核心。AIoT p.6 的启动值为 1.025 V，芯片表列典型值 0.9 V。按工作频点核定峰值与动态调压。",
+      "design": "AIoT p.11 在封装下用 100 nF、4.7 µF、22 µF，附近另有两颗 22 µF。M15 为 VDD_CPU_COM 反馈。参考页 5 与 6 的 5 A / 6 A 有差异，按实际器件核定。指南图 2-63 示例为 6 A。§2.2.2.4 要求独立 BUCK ≥4 A、精度 ±1.5%、总电容 >135 µF。M15 接 FB，按 §3.2.2.4 复核远端采样。",
+      "pins": [
+        "J15",
+        "K15",
+        "K16",
+        "K17",
+        "K18",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "M17",
+        "M15"
+      ],
+      "refs": [
+        "guide/51",
+        "guide/62",
+        "guide/146",
+        "aiot/11",
+        "aiot/23"
+      ]
+    },
+    {
+      "id": "sys",
+      "parent": "usb",
+      "name": "VCC3V3_SYS",
+      "via": "外部降压",
+      "v": 3.3,
+      "range": null,
+      "limit": null,
+      "mode": "buck",
+      "slot": "0",
+      "load": "RK809-5 上游母线。直供峰值只填无线模块、常供电路及 PMIC 自耗等本级独立负载。",
+      "design": "本板拟从 5 V 转换。参考图 12 V 前级的额定值和外围元件不能当作本板参数。核对 PMIC 各 VCC 输入的本地旁路和合计负载。VCC_RTC 应最先或同时上电，建议与 VCC9 同源。若用纽扣电池保时，指南建议外置 RTC，另核对 IO 电平。",
+      "pins": [],
+      "refs": [
+        "guide/63",
+        "guide/61",
+        "board",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "logic",
+      "parent": "sys",
+      "name": "VDD_LOGIC",
+      "via": "BUCK1",
+      "v": 0.9,
+      "range": [
+        0.81,
+        0.99
+      ],
+      "limit": 2500,
+      "mode": "buck",
+      "slot": "1",
+      "load": "SoC 核心逻辑。反馈采样点参考 AIoT p.22，检查负载突变时芯片端电压。",
+      "design": "参考 p.11 在封装下用 100 nF、4.7 µF、两颗 1 µF 和 22 µF，附近另有 22 µF、10 µF。指南要求独立 BUCK ≥2 A、总电容 >90 µF。复核 BUCK1 输入 >10 µF、输出 >30 µF 和远端反馈。",
+      "pins": [
+        "L12",
+        "M12",
+        "N13",
+        "N16",
+        "P13",
+        "P16",
+        "R12",
+        "R16",
+        "T12",
+        "T16"
+      ],
+      "refs": [
+        "guide/53",
+        "guide/63",
+        "guide/146",
+        "aiot/11",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "gpu",
+      "parent": "sys",
+      "name": "VDD_GPU",
+      "via": "BUCK2",
+      "v": 0.9,
+      "range": [
+        0.8,
+        1.1
+      ],
+      "limit": 2500,
+      "mode": "buck",
+      "slot": "2",
+      "load": "GPU 核心。按实际工作点和并发负载核对瞬态能力。",
+      "design": "参考 p.11 在封装下用 100 nF、4.7 µF、22 µF，附近另有 22 µF、10 µF。指南要求 BUCK ≥2 A、总电容 >90 µF。表 2-11 允许首次上电不供 GPU，本方案按参考时隙 2 开启。",
+      "pins": [
+        "R13",
+        "T13",
+        "U11",
+        "U12",
+        "U13"
+      ],
+      "refs": [
+        "guide/52",
+        "guide/47",
+        "guide/146",
+        "aiot/11",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "ddr",
+      "parent": "sys",
+      "name": "VCC_DDR",
+      "via": "BUCK3",
+      "v": 1.1,
+      "range": [
+        1,
+        1.21
+      ],
+      "limit": 1500,
+      "mode": "buck",
+      "slot": "3",
+      "load": "本板为 LPDDR4，SoC DDRPHY_VDDQ 与 VDDQL 均按 1.1 V 典型值评估。AIoT p.22 默认装配是 DDR4，LPDDR4 选项标注 1.11 V，必须复核反馈分压。",
+      "design": "p.12 标记了封装下的去耦区。核对 LPDDR4 实际存储颗粒的 VDD1、VDD2、VDDQ 供电、容差和去耦，切勿套用 LPDDR4X 的 0.6 V 方案。按指南 §2.1.7.5 匹配 FB3（27 脚）分压。BUCK3 以 0.8 V 为反馈基准，输入电容 >10 µF、输出 >30 µF。容量按实际颗粒复核。",
+      "pins": [
+        "H9",
+        "H11",
+        "H12",
+        "H14",
+        "H15",
+        "J9",
+        "L9",
+        "M9",
+        "J11",
+        "J12",
+        "J14",
+        "K10",
+        "L10",
+        "M10"
+      ],
+      "refs": [
+        "guide/35",
+        "guide/63",
+        "guide/53",
+        "aiot/12",
+        "aiot/22",
+        "aiot/32"
+      ]
+    },
+    {
+      "id": "npu",
+      "parent": "sys",
+      "name": "VDD_NPU",
+      "via": "BUCK4",
+      "v": 0.9,
+      "range": [
+        0.8,
+        1.1
+      ],
+      "limit": 1500,
+      "mode": "buck",
+      "slot": "OFF",
+      "load": "NPU 核心。默认上电关闭，运行时若开启需计入峰值。",
+      "design": "参考 p.11 在封装下用 100 nF、22 µF，附近另有 22 µF、10 µF。启用前需复核供电。指南 §2.2.2.6 要求 BUCK ≥2 A、总电容 >90 µF，但图 2-63 给 NPU 分配的 BUCK4 最大仅 1.5 A。保留参考限值，不能据此判定满足要求。",
+      "pins": [
+        "M19",
+        "N19",
+        "P18",
+        "P19",
+        "P20"
+      ],
+      "refs": [
+        "guide/52",
+        "guide/61",
+        "guide/62",
+        "aiot/11",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "vio",
+      "parent": "sys",
+      "name": "VCC_1V8",
+      "via": "BUCK5",
+      "v": 1.8,
+      "range": [
+        1.62,
+        1.98
+      ],
+      "limit": 2500,
+      "mode": "buck",
+      "slot": "2",
+      "load": "参考接法为 OTP、VCCIO2、4、6 等。VCCIO2 接 1.8 V 时 FLASH_VOL_SEL 按参考拉高，选 3.3 V 则拉低，配合实际 IO 配置核对。",
+      "design": "参考 p.22 输出用两颗 22 µF。核对各负载旁路，特别是 eMMC 的 VCCQ。上电前固定 FLASH_VOL_SEL（AG25），其电平必须匹配 VCCIO2（H18）。BUCK5 输入电容 >10 µF、输出 >33 µF。",
+      "pins": [
+        "H18",
+        "H20",
+        "J21",
+        "R9",
+        "U9"
+      ],
+      "refs": [
+        "guide/23",
+        "guide/44",
+        "guide/63",
+        "aiot/14",
+        "aiot/22",
+        "datasheet/56"
+      ]
+    },
+    {
+      "id": "image09",
+      "parent": "sys",
+      "name": "VDDA0V9_IMAGE",
+      "via": "LDO1",
+      "v": 0.9,
+      "range": [
+        0.81,
+        0.99
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "OFF",
+      "load": "MIPI、HDMI、eDP 模拟供电。核对显示和摄像头启用时的负载。",
+      "design": "参考 C2101 为 1 µF，复核磁珠与负载端去耦。启用 CSI RX 或 DSI TX0/LVDS 时，按指南先供 0.9 V 再供 1.8 V。表 2-14 列出 HDMI TX 此路参考峰值 25 mA。",
+      "pins": [
+        "W14",
+        "W15",
+        "W16",
+        "V17",
+        "V18",
+        "M20"
+      ],
+      "refs": [
+        "guide/47",
+        "guide/48",
+        "guide/67",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "phy09",
+      "parent": "sys",
+      "name": "VDDA_0V9",
+      "via": "LDO2",
+      "v": 0.9,
+      "range": [
+        0.81,
+        0.99
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "1",
+      "load": "SYSPLL、USB 及高速 PHY 模拟供电。",
+      "design": "参考 C2102 为 1 µF，核对 PLL 支路滤波与各 PHY 回流。USB3_AVDD_0V9 首次上电必须供电。SYSPLL 去耦电容置于对应管脚背面。",
+      "pins": [
+        "P11",
+        "R8",
+        "P22",
+        "R20",
+        "R21",
+        "U20",
+        "U21"
+      ],
+      "refs": [
+        "guide/47",
+        "guide/48",
+        "guide/142",
+        "aiot/22",
+        "aiot/13"
+      ]
+    },
+    {
+      "id": "pmu09",
+      "parent": "sys",
+      "name": "VDDA0V9_PMU",
+      "via": "LDO3",
+      "v": 0.9,
+      "range": [
+        0.81,
+        0.99
+      ],
+      "limit": 100,
+      "mode": "pass",
+      "slot": "1",
+      "load": "PMU 逻辑和 PMUPLL 供电。",
+      "design": "参考 C2103 为 1 µF，核对 PMU、PLL 旁路位置。指南列出 PMU 逻辑、PMUPLL 0.9 V 参考峰值分别为 50、10 mA。PLL 去耦电容置于管脚背面。",
+      "pins": [
+        "V19",
+        "V21"
+      ],
+      "refs": [
+        "guide/51",
+        "guide/67",
+        "guide/142",
+        "aiot/22",
+        "aiot/13"
+      ]
+    },
+    {
+      "id": "audio",
+      "parent": "sys",
+      "name": "VCCIO_ACODEC",
+      "via": "LDO4",
+      "v": 3.3,
+      "range": [
+        2.97,
+        3.63
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "OFF",
+      "load": "参考 VCCIO1 和音频相关 IO。复核音频接口电平及上电配置。",
+      "design": "参考 C2104 为 4.7 µF，复核音频端局部旁路。RK809-5 的 I2S 接口使用 LDO4 电平，需匹配 SoC 端实际 I2S 电源域与设备树配置。",
+      "pins": [
+        "H17"
+      ],
+      "refs": [
+        "guide/63",
+        "guide/44",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "sdio",
+      "parent": "sys",
+      "name": "VCCIO_SD",
+      "via": "LDO5",
+      "v": 3.3,
+      "range": [
+        2.97,
+        3.63,
+        1.62,
+        1.98
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "4",
+      "load": "SDMMC0 的 VCCIO3。默认 3.3 V，切换到 1.8 V 时需确认卡片、控制器和软件都支持。",
+      "design": "参考 C2108 为 1 µF。卡座 3.3 V 由另一支路 SW2 提供。表 2-11 要求首次上电供 VCCIO3。即使复用作 ARM JTAG，也需要保持供电。",
+      "pins": [
+        "L22"
+      ],
+      "refs": [
+        "guide/48",
+        "guide/24",
+        "guide/25",
+        "aiot/22",
+        "aiot/14"
+      ]
+    },
+    {
+      "id": "pmu33",
+      "parent": "sys",
+      "name": "VCC3V3_PMU",
+      "via": "LDO6",
+      "v": 3.3,
+      "range": [
+        2.97,
+        3.63
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "2",
+      "load": "参考同时供 PMUIO1 和 PMUIO2，PMUIO1 为 3.3 V 域。",
+      "design": "参考 C2109 为 1 µF，核对复位上拉电源。PMUIO2 可选 1.8/3.3 V，须与设备树一致。使用外部待机时钟时，CLK32K_IN 电平须匹配 PMUIO2。在 PMIC CLK32K 脚测量，避免探头使晶体停振。",
+      "pins": [
+        "Y20",
+        "W19"
+      ],
+      "refs": [
+        "guide/44",
+        "guide/21",
+        "guide/63",
+        "aiot/22",
+        "aiot/13"
+      ]
+    },
+    {
+      "id": "phy18",
+      "parent": "sys",
+      "name": "VCCA_1V8",
+      "via": "LDO7",
+      "v": 1.8,
+      "range": [
+        1.62,
+        1.98
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "2",
+      "load": "SYSPLL、USB、各高速 PHY 和 SARADC 模拟电源。",
+      "design": "参考 C2116 为 1 µF。核对局部滤波和噪声敏感节点。SARADC_AVDD_1V8 应在 VDD_LOGIC 后上电。USB3_AVDD_1V8 和 SARADC 首次上电均需供电。",
+      "pins": [
+        "N10",
+        "P9",
+        "P23",
+        "R22",
+        "U22",
+        "H22"
+      ],
+      "refs": [
+        "guide/47",
+        "guide/48",
+        "guide/142",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "pmu18",
+      "parent": "sys",
+      "name": "VCCA1V8_PMU",
+      "via": "LDO8",
+      "v": 1.8,
+      "range": [
+        1.62,
+        1.98
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "2",
+      "load": "PMUPLL 以及参考图的 VCC1V8_DDR 支路，核对所选 LPDDR4 的 VDD1 需求。",
+      "design": "参考 C2118 为 1 µF。按颗粒手册确认其余去耦。PMUPLL_AVDD_1V8 同时供 PMUIO0，固定 1.8 V，首次上电必须供电。PLL 去耦电容置于对应管脚背面。",
+      "pins": [
+        "Y21"
+      ],
+      "refs": [
+        "guide/44",
+        "guide/48",
+        "guide/142",
+        "aiot/22",
+        "aiot/32"
+      ]
+    },
+    {
+      "id": "image18",
+      "parent": "sys",
+      "name": "VCCA1V8_IMAGE",
+      "via": "LDO9",
+      "v": 1.8,
+      "range": [
+        1.62,
+        1.98
+      ],
+      "limit": 400,
+      "mode": "pass",
+      "slot": "OFF",
+      "load": "MIPI、HDMI、eDP 的 1.8 V 模拟支路。",
+      "design": "参考 C2119 为 1 µF。核对显示与摄像头并发负载。表 2-14 列出 HDMI TX 此路参考峰值 16 mA。未供电且不用的模块应在设备树中禁用。",
+      "pins": [
+        "Y14",
+        "Y15",
+        "Y17",
+        "W18",
+        "M22"
+      ],
+      "refs": [
+        "guide/47",
+        "guide/48",
+        "guide/67",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "sw1",
+      "parent": "sys",
+      "name": "VCC_3V3",
+      "via": "SW1",
+      "v": 3.3,
+      "range": [
+        2.97,
+        3.63
+      ],
+      "limit": 2100,
+      "mode": "pass",
+      "slot": "4",
+      "load": "USB 模拟、VCCIO5、7、eMMC VCC 等。核对开关压降和外设同时启动负载。",
+      "design": "参考 C2128 为 10 µF。eMMC 核心电源与其 IO 电源分开复核。USB3_AVDD_3V3 首次上电必须供电。eMMC 颗粒的 VCC、VCCQ 需另按 JEDEC 和颗粒手册检查时序。",
+      "pins": [
+        "M23",
+        "P10",
+        "V10",
+        "V11",
+        "V12"
+      ],
+      "refs": [
+        "guide/39",
+        "guide/47",
+        "guide/48",
+        "aiot/22"
+      ]
+    },
+    {
+      "id": "sw2",
+      "parent": "sys",
+      "name": "VCC3V3_SD",
+      "via": "SW2",
+      "v": 3.3,
+      "range": null,
+      "limit": 2100,
+      "mode": "pass",
+      "slot": "4",
+      "load": "microSD 卡座供电。卡座端电压要求由实际卡和接口规范确认。",
+      "design": "参考 C2121 为 1 µF。复核插拔浪涌及卡座旁路。指南列出 SW2 导通电阻 100 mΩ。插卡启动时，核对 SDMMC0_DET 已为低电平。",
+      "pins": [],
+      "refs": [
+        "guide/24",
+        "guide/61",
+        "guide/62",
+        "aiot/22"
+      ]
+    }
+  ],
+  "up": [
+    {
+      "id": "sys",
+      "title": "输入与系统电源",
+      "code": "0",
+      "what": "V5 从 Type-C 接收 5 V，先核对 3.3 V 前级与 PMIC 输入。AIoT 的时隙 0 来自 12 V 前级。",
+      "test": "若采用 VDC 开机，检查 VCC_RTC >3.0 V、VDC >0.55 V（建议约 1.2 V），以及 EXT_EN 拉高后 1.5 ms 内 VCC9 是否已超过 3.0 V。",
+      "fix": "若不能自动启动，复核 RK809-5 后缀、VCC8/9 与 VDC 触发条件。PMIC 图 4-3 的 VDC 100 ms 条件仅对应这种触发方式。",
+      "refs": [
+        "guide/63",
+        "guide/62",
+        "board",
+        "aiot/22",
+        "pmic/27"
+      ],
+      "pins": [],
+      "when": ""
+    },
+    {
+      "id": "slot1",
+      "title": "核心逻辑与模拟域",
+      "code": "1",
+      "what": "按指南图 2-63，BUCK1、LDO2、LDO3 同属首组。RK809-5 时序已固化，不能混用其他后缀。",
+      "test": "观察 VDD_LOGIC、VDDA_0V9、VDDA0V9_PMU 的上升及稳态。",
+      "fix": "手册表 4-4 的 LDO3 相对 LDO1 注记与 LDO1 默认 OFF 并存，避免据此给本板设置固定延时判据。",
+      "refs": [
+        "guide/47",
+        "guide/62",
+        "pmic/32",
+        "pmic/33",
+        "aiot/6"
+      ],
+      "pins": [],
+      "when": ""
+    },
+    {
+      "id": "slot2",
+      "title": "GPU 与 1.8 V 支路",
+      "code": "2",
+      "what": "图 2-63 将 BUCK2、BUCK5、LDO6、LDO7、LDO8 列为同组。确认 VDD_LOGIC 先于 SARADC 和 OTP 供电。",
+      "test": "检查 VDD_GPU、VCC_1V8、VCC3V3_PMU、VCCA_1V8 与 VCCA1V8_PMU。",
+      "fix": "若本组未起，先核对上一组是否稳定，再确认 PMIC 输入和各支路短路情况。",
+      "refs": [
+        "guide/47",
+        "guide/62",
+        "pmic/32",
+        "aiot/6"
+      ],
+      "pins": [],
+      "when": ""
+    },
+    {
+      "id": "cpu",
+      "title": "外部 CPU 降压",
+      "code": "2A",
+      "what": "指南图 2-63 与 AIoT 均把 VDD_CPU 排在第二组之后、第三组之前。2A 是时隙名称。",
+      "test": "检查外部降压使能、VDD_CPU 和反馈点。",
+      "fix": "核对本板 CPU 降压选型与反馈走线，勿把 DDR4 用的 VCC2V5_DDR 直接带入 LPDDR4 方案。",
+      "refs": [
+        "guide/62",
+        "guide/51",
+        "aiot/6",
+        "aiot/23"
+      ],
+      "pins": [
+        "M15"
+      ],
+      "when": ""
+    },
+    {
+      "id": "slot3",
+      "title": "内存电源",
+      "code": "3",
+      "what": "BUCK3 的电压由反馈设定。参考板默认 DDR4，本板目标 LPDDR4。",
+      "test": "同步观察 VCC_DDR、颗粒侧相关电源和 LPDDR4_RESETn。",
+      "fix": "按指南图 2-33 和颗粒手册检查时序。LPDDR4 的 DDRPHY_VDDQ、VDDQL 均为 1.1 V，重核 FB3 分压，避免套用图 2-63 中 DDR4 的 1.2 V。",
+      "refs": [
+        "guide/35",
+        "guide/37",
+        "guide/62",
+        "aiot/22",
+        "aiot/32",
+        "datasheet/55"
+      ],
+      "pins": [
+        "H9",
+        "J11",
+        "F11"
+      ],
+      "when": ""
+    },
+    {
+      "id": "slot4",
+      "title": "IO 和卡座电源",
+      "code": "4",
+      "what": "LDO5、SW1、SW2 在最后一组，分别对应 SD IO、主 3.3 V 外设及卡供电。",
+      "test": "检查 VCCIO_SD、VCC_3V3、VCC3V3_SD 与负载端波形。同步验证 USB PHY 供电顺序为 0.9 V → 1.8 V → 3.3 V。",
+      "fix": "若插卡后复位，核对负载浪涌、开关压降和 IO 供电配置。",
+      "refs": [
+        "guide/47",
+        "guide/48",
+        "guide/62",
+        "pmic/32",
+        "aiot/6",
+        "aiot/14"
+      ],
+      "pins": [
+        "L22"
+      ],
+      "when": ""
+    },
+    {
+      "id": "por",
+      "title": "释放复位",
+      "code": "RST",
+      "what": "指南要求最后一路启动电源稳定后，RESETn 至少再保持低电平 10 ms，随后由开漏 RESETB 释放。",
+      "test": "同步捕获末路电源、RESETB、nPOR 和 24 MHz 时钟。另核对硬件复位低脉宽至少 100 个 24 MHz 周期（约 4.17 µs）。",
+      "fix": "核对复位按键、TSADC_SHUT、PMUIO1 上拉及 nPOR、RESETB 端的 100 nF 抗干扰电容。",
+      "refs": [
+        "guide/47",
+        "guide/21",
+        "guide/23",
+        "guide/63",
+        "pmic/27",
+        "aiot/13",
+        "aiot/6"
+      ],
+      "pins": [
+        "AH27"
+      ],
+      "when": ""
+    },
+    {
+      "id": "optional",
+      "title": "运行时使能",
+      "code": "SW",
+      "what": "BUCK4、LDO1、LDO4 和 LDO9 的默认启动状态为 OFF。",
+      "test": "按本板软件策略核对 NPU、图像、音频电源实际使能。",
+      "fix": "未使用且不供电的模块在设备树中禁用。启用 NPU 前先复核 BUCK4 的 1.5 A 上限与指南 2 A 要求。",
+      "refs": [
+        "guide/62",
+        "guide/48",
+        "guide/52",
+        "pmic/32",
+        "aiot/6"
+      ],
+      "pins": [],
+      "when": ""
+    }
+  ],
+  "down": [
+    {
+      "id": "request",
+      "title": "关机请求",
+      "code": "01",
+      "what": "本板无 POWER 键，正常软件关机可通过 I²C 发出关机命令。PMIC_SLEEP 拉高表示待机，恢复低电平表示唤醒。",
+      "test": "检查操作系统是否完成写盘及关机流程，记录 PMIC 请求前后的波形。",
+      "fix": "若仅重启，核对关机驱动、VDC 状态及外部供电路径。",
+      "refs": [
+        "guide/64",
+        "guide/66",
+        "board",
+        "pmic/27"
+      ],
+      "pins": [],
+      "when": ""
+    },
+    {
+      "id": "low",
+      "title": "复位先拉低",
+      "code": "02",
+      "what": "指南 §2.2.1.3 要求 RESETn 先拉低，各路电源随后下电。关机时核对 RESETB 到 nPOR 的传递。",
+      "test": "对比 RESETB、nPOR 与最先下降的电源轨，同时观察外部 CPU 降压。",
+      "fix": "检查 RESETB 到 nPOR 的连接和上拉电源。",
+      "refs": [
+        "guide/47",
+        "guide/23",
+        "pmic/27",
+        "aiot/13"
+      ],
+      "pins": [
+        "AH27"
+      ],
+      "when": ""
+    },
+    {
+      "id": "off",
+      "title": "通道开始关闭",
+      "code": "03",
+      "what": "RK809 手册 §4.1.3 描述正常关机时 RESETB 拉低约 2 ms 后通道开始关闭。指南只要求复位先于电源下降。",
+      "test": "记录复位下降沿到各 PMIC 支路开始下降的间隔。",
+      "fix": "区分 PMIC 关闭命令与输出电容实际放电时间。外部 CPU 降压、强制掉电需另测。",
+      "refs": [
+        "guide/47",
+        "pmic/27",
+        "pmic/28"
+      ],
+      "pins": [],
+      "when": ""
+    },
+    {
+      "id": "residual",
+      "title": "余压与再次上电",
+      "code": "04",
+      "what": "检查外部供电、卡座、USB 和扩展排针是否留下反向供电路径。",
+      "test": "记录各轨残压及复位状态，另测拔除适配器和快速重启。",
+      "fix": "指南在分立方案中提醒快速重启时检查电容放电。本板也应测量残压，逐路排查有源外设和隔离设计。",
+      "refs": [
+        "guide/65",
+        "board",
+        "aiot/23"
+      ],
+      "pins": [],
+      "when": ""
+    }
+  ],
+  "boot": [
+    {
+      "id": "input",
+      "title": "适配器与上电",
+      "code": "01",
+      "what": "本板拟从 Type-C 取 5 V 自动开机。核对 RK809-5 和外部降压器的启动条件。",
+      "test": "记录 5 V 输入、VCC3V3_SYS、VDD_LOGIC、VDD_CPU 和 VCC_DDR。核对 VCC_RTC、VDC、EXT_EN 及 VCC9 开机条件。",
+      "fix": "无电源时从输入保护和前级开始，沿电源树定位缺失的一路。",
+      "refs": [
+        "guide/63",
+        "guide/62",
+        "board",
+        "aiot/6",
+        "pmic/27"
+      ],
+      "pins": [],
+      "when": ""
+    },
+    {
+      "id": "rst",
+      "title": "时钟和复位",
+      "code": "02",
+      "what": "确认 24 MHz 时钟起振，末路启动电源稳定至少 10 ms 后释放 nPOR。",
+      "test": "用适当的高阻探头核对时钟和复位，记录 RESETB 与各电源轨的相对顺序。",
+      "fix": "若用无源晶体，保留 XOUT24M 串联 22 Ω 和跨接 1 MΩ，负载电容按实际 CL 选择。检查复位上拉与近端滤波。",
+      "refs": [
+        "guide/20",
+        "guide/21",
+        "guide/47",
+        "guide/142",
+        "datasheet/56",
+        "aiot/13"
+      ],
+      "pins": [
+        "AH27"
+      ],
+      "when": ""
+    },
+    {
+      "id": "rom",
+      "title": "片内 BootROM",
+      "code": "03",
+      "what": "TRM 图 1-1 从 0xFFFF0000 开始执行片内 ROM 代码，下一步检查外部启动介质。",
+      "test": "观察存储时钟、命令活动或 USB 枚举。此阶段没有串口输出不能单独证明 ROM 未运行。",
+      "fix": "上电前保证两处配置稳定。FLASH_VOL_SEL（AG25）高对应 1.8 V、低对应 3.3 V。SDMMC0_DET（Y22）低选 SDMMC0、高选 ARM JTAG。",
+      "refs": [
+        "guide/23",
+        "guide/24",
+        "trm1/12",
+        "trm1/14"
+      ],
+      "pins": [
+        "AG25",
+        "Y22"
+      ],
+      "when": ""
+    },
+    {
+      "id": "id",
+      "title": "介质与 ID BLOCK",
+      "code": "04",
+      "what": "BootROM 依次检查 FSPI NOR、FSPI NAND、并行 NAND、eMMC、SDMMC0。发现有效 ID BLOCK 即进入内存初始化，无有效块则走 USB。",
+      "test": "V5 只规划 eMMC 与 microSD。分别记录板载与插卡启动时的 CLK、CMD、数据线活动。",
+      "fix": "核对 eMMC 电源、VCCIO2、FLASH_VOL_SEL 及引导镜像。若始终进入下载模式，检查 MASKROM 按键是否误触。",
+      "refs": [
+        "guide/23",
+        "guide/24",
+        "guide/37",
+        "trm1/14",
+        "aiot/14",
+        "board"
+      ],
+      "pins": [
+        "H18",
+        "L22"
+      ],
+      "when": ""
+    },
+    {
+      "id": "ddr",
+      "title": "LPDDR4 初始化",
+      "code": "05",
+      "what": "从有效介质取出 DDR 初始化代码到 SYSTEM_SRAM 并运行，随后把引导代码移到 DDR。",
+      "test": "按图 2-33 核对颗粒侧上电与复位。检查 SoC 侧 DDRPHY_VDDQ 和 VDDQL 均为 1.1 V，记录初始化日志。",
+      "fix": "若初始化失败，检查 LPDDR4 料号、位宽、容量、初始化固件及供电，逐一确认布线。",
+      "refs": [
+        "guide/35",
+        "guide/37",
+        "trm1/14",
+        "datasheet/55",
+        "aiot/12"
+      ],
+      "pins": [
+        "F11",
+        "H9",
+        "J11"
+      ],
+      "when": "normal"
+    },
+    {
+      "id": "loader",
+      "title": "引导加载程序",
+      "code": "06",
+      "what": "TRM 到 DDR 中运行引导代码为止。若本板采用 U-Boot，后续检查点需按实际 BSP 和构建配置确认。",
+      "test": "留存 UART2 日志，记录加载器版本及镜像选择。",
+      "fix": "默认调试口使用 UART2_RX_M0 与 UART2_TX_M0，检查两线各串 100 Ω 和 TVS 保护，按实际固件核对波特率。",
+      "refs": [
+        "guide/25",
+        "guide/44",
+        "trm1/14",
+        "board"
+      ],
+      "pins": [
+        "AH24",
+        "AC20"
+      ],
+      "when": "normal"
+    },
+    {
+      "id": "linux",
+      "title": "系统接管",
+      "code": "07",
+      "what": "Linux 是本项目可选的软件路径，按实际内核、设备树和根文件系统验收。",
+      "test": "记录内核入口、控制台、存储枚举和根文件系统挂载结果。",
+      "fix": "逐项比对 PMUIO2、VCCIO1、VCCIO3～7 与设备树配置。VCCIO2 由 FLASH_VOL_SEL 选择。禁用未供电且不用的模块。",
+      "refs": [
+        "guide/44",
+        "guide/45",
+        "guide/48",
+        "board",
+        "trm1/14"
+      ],
+      "pins": [],
+      "when": "normal"
+    },
+    {
+      "id": "usb",
+      "title": "USB OTG 枚举",
+      "code": "05",
+      "what": "未找到有效引导时，ROM 通过 USB3_OTG0_DP/DM 下载。V5 用上层 OTG0 烧录，Type-C 只供电。",
+      "test": "先核对 Device 模式关闭对外供电并防反灌，完成验证后再检查主机是否识别设备。",
+      "fix": "复核 USB 角色、数据线和 VBUS 检测。eMMC_D0 或 CLK 测试点用于故障恢复，误操作可能损伤 IO，不建议作为常规升级方式。",
+      "refs": [
+        "guide/23",
+        "guide/37",
+        "board",
+        "trm1/14",
+        "aiot/14"
+      ],
+      "pins": [],
+      "when": "usb"
+    },
+    {
+      "id": "usbddr",
+      "title": "下载路径初始化内存",
+      "code": "06",
+      "what": "ROM 等待主机传入内存初始化代码，在 SYSTEM_SRAM 中运行，再接收加载器到 DDR。",
+      "test": "记录工具的识别信息和初始化阶段日志。",
+      "fix": "能枚举但初始化失败时，核对固件与实际 LPDDR4 颗粒，并依图 2-33 检查上电与复位。",
+      "refs": [
+        "guide/35",
+        "guide/37",
+        "trm1/14",
+        "aiot/22"
+      ],
+      "pins": [
+        "F11"
+      ],
+      "when": "usb"
+    },
+    {
+      "id": "usbloader",
+      "title": "加载器运行",
+      "code": "07",
+      "what": "加载器从 DDR 运行。后续操作由实际下载工具和加载器决定。",
+      "test": "确认加载器响应与介质识别，记录工具及版本。",
+      "fix": "核对存储控制器、VCCIO2 与 FLASH_VOL_SEL 的匹配，以及 eMMC 颗粒 VCC、VCCQ 时序。保留完整日志。",
+      "refs": [
+        "guide/39",
+        "guide/23",
+        "trm1/14"
+      ],
+      "pins": [],
+      "when": "usb"
+    }
+  ]
+}

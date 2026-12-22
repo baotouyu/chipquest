@@ -1,0 +1,2981 @@
+{
+  "topics": [
+    {
+      "title": "LPDDR4 ×32",
+      "keys": [
+        "LPDDR4"
+      ],
+      "plan": "单颗内存紧邻主控，首选 ×32。容量和最终颗粒待定。",
+      "capability": "RK3568 支持 LPDDR4-3200，控制器总寻址上限 8 GB。实际速率取决于颗粒、布线及初始化。",
+      "circuit": "单颗 ×32 采用点对点拓扑。按 AIoT 第 32 页核对 200 球选配图的 A/B 通道、片选、DQS 与 ODT。定料前查 Rockchip DDR 支持清单，确认封装、位宽及初始化支持。",
+      "power": "LPDDR4 的 DDRPHY_VDDQ 和 DDRPHY_VDDQL 均为 1.1 V，LPDDR4X 的后者为 0.6 V。核对 RK809-5 的 FB3 分压、图 2-29 的选贴支路及图 2-33 的上电时序。",
+      "pcb": "六层优先按 L1/L4/L6 布线，参考完整地，换层 30 mil 内加地过孔。单端 50 Ω、差分 100 Ω，容差均为 ±10%。DQS、CLK 各对内差 < 12 mil。字节内 DQ、DM 相对 DQS 建议差 ≤ 600 mil，优先短线。",
+      "software": "确认引导阶段 DDR 初始化文件匹配芯片、颗粒和位宽。冷启动核对识别容量并做内存压力测试。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 34,
+          "label": "单颗 ×32 拓扑"
+        },
+        {
+          "id": "guide",
+          "page": 35,
+          "label": "DDR 电源选贴"
+        },
+        {
+          "id": "guide",
+          "page": 37,
+          "label": "上电与选型"
+        },
+        {
+          "id": "guide",
+          "page": 157,
+          "label": "六层叠层"
+        },
+        {
+          "id": "guide",
+          "page": 170,
+          "label": "表 3-18 · LPDDR4"
+        },
+        {
+          "id": "datasheet",
+          "page": 8
+        },
+        {
+          "id": "datasheet",
+          "page": 55
+        },
+        {
+          "id": "aiot",
+          "page": 12
+        },
+        {
+          "id": "aiot",
+          "page": 32
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "板载 eMMC",
+      "keys": [
+        "EMMC"
+      ],
+      "plan": "板载启动存储，暂定背面放置。",
+      "capability": "支持 eMMC 4.41 至 5.1 的多种版本、1 / 4 / 8 位总线和 HS200 模式。",
+      "circuit": "若仅装 eMMC，避免为 NAND 或 FSPI 引出分支。D0 和 CMD 各外接 10 kΩ 上拉，CLK 在 SoC 端串 22 Ω，DS 在 eMMC 端串 0 Ω 并预留 47 kΩ 下拉。",
+      "power": "分开核对颗粒 VCC 与 VCCQ，确保 VCCQ 与 VCCIO2 匹配。上电时 FLASH_VOL_SEL 低选 3.3 V、高选 1.8 V，硬件绑带与软件配置都要匹配实际供电。",
+      "pcb": "单端 50 Ω ±10%，总长 < 4000 mil，DATA/CMD 相对 CLK/DS 长差 < 120 mil。CLK 和 DS 串阻距各自源端 ≤ 300 mil，两线全程包地。D0 测试点在线上，避免支路。",
+      "software": "核对设备树中的总线宽度、固定存储属性与电源连接。先验证基本读写、重启与冷启动，再验证高速模式。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 24,
+          "label": "启动电平选择"
+        },
+        {
+          "id": "guide",
+          "page": 37,
+          "label": "启动与测试点"
+        },
+        {
+          "id": "guide",
+          "page": 38,
+          "label": "表 2-6 · eMMC"
+        },
+        {
+          "id": "guide",
+          "page": 171,
+          "label": "表 3-20 · 等长"
+        },
+        {
+          "id": "guide",
+          "page": 172,
+          "label": "串阻与走线"
+        },
+        {
+          "id": "guide",
+          "page": 174,
+          "label": "兼容设计取舍"
+        },
+        {
+          "id": "datasheet",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 14
+        },
+        {
+          "id": "aiot",
+          "page": 24
+        },
+        {
+          "id": "aiot",
+          "page": 33
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "microSD",
+      "keys": [
+        "SDMMC0"
+      ],
+      "plan": "背面卡座，计划作为维护与测试介质。",
+      "capability": "控制器支持 SD 3.0、MMC 4.51 和 4 位数据。",
+      "circuit": "上电时 SDMMC0_DET 低选 SDMMC0、高选 ARM JTAG，核实卡座开关极性。D0–D3、CLK、CMD 各串 22 Ω，DET 串 100 Ω。若支持 SD 3.0，卡座侧 ESD 器件结电容需 < 1 pF。",
+      "power": "卡座 VDD 保持 3.3 V。VCCIO3 是信号电源域，默认 3.3 V。支持 SD 3.0 与 SD 2.0 时，协商成功后可由 RK809-5 的 LDO5 将 VCCIO3 切至 1.8 V。",
+      "pcb": "单端 50 Ω ±10%，DATA/CMD 相对 CLK 长差 < 120 mil。CLK ≤ 50 MHz 时总长 < 6000 mil，更高频率时 < 4000 mil。时钟全程包地，按卡座 → TVS → SoC 直通布线。",
+      "software": "核对 SDMMC0 引脚组、卡检测极性、总线位宽及两路电源引用。分别验证空槽启动、带卡启动和热插拔。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 24,
+          "label": "卡检测与 JTAG"
+        },
+        {
+          "id": "guide",
+          "page": 68,
+          "label": "卡电源与电平切换"
+        },
+        {
+          "id": "guide",
+          "page": 69,
+          "label": "表 2-15 · SDMMC0"
+        },
+        {
+          "id": "guide",
+          "page": 175,
+          "label": "SDMMC 走线与防护"
+        },
+        {
+          "id": "datasheet",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 14
+        },
+        {
+          "id": "aiot",
+          "page": 35
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "Wi-Fi / 蓝牙 AP6256",
+      "keys": [
+        "SDMMC1",
+        "UART1",
+        "CLK32K"
+      ],
+      "plan": "AP6256 为候选模块，需同时规划 Wi-Fi、蓝牙与控制 GPIO。",
+      "capability": "SDIO 3.0 支持 4 位数据。原厂 AP6256 选配电路以 SDMMC1 接无线网络，以 UART1 M0 接蓝牙。",
+      "circuit": "按 AIoT 第 48 页核对 REG_ON、双方唤醒、蓝牙流控及 UART 收发方向。确认模块是否需要 32.768 kHz 输入并核对幅度，天线端预留 π 型匹配。",
+      "power": "若用 SDMMC1，VCCIO4 必须匹配模块 IO 电平。若待机时关闭 VDD_LOGIC，需保持状态的无线控制脚应分配在 PMUIO1/2。另核算 VBAT 峰值电流。",
+      "pcb": "模块远离 DDR、USB 与 HDMI，模块正下方顶层禁走线。50 Ω 天线馈线尽量短且无分支，匹配器件靠天线座，馈线下方保持连续地且不穿插电源或其他信号。",
+      "software": "核对 SDIO 不可移除设备、无线电源时序、蓝牙串口流控和固件版本。分别测试唤醒与休眠。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 69,
+          "label": "SDMMC1 电源域"
+        },
+        {
+          "id": "guide",
+          "page": 70,
+          "label": "待机控制脚"
+        },
+        {
+          "id": "guide",
+          "page": 71,
+          "label": "模块时钟与匹配"
+        },
+        {
+          "id": "guide",
+          "page": 187,
+          "label": "无线模块布局"
+        },
+        {
+          "id": "guide",
+          "page": 188,
+          "label": "天线馈线"
+        },
+        {
+          "id": "datasheet",
+          "page": 16
+        },
+        {
+          "id": "aiot",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 48
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "千兆 PHY / RJ45",
+      "keys": [
+        "GMAC1",
+        "GMAC0",
+        "ETH1",
+        "ETH0"
+      ],
+      "plan": "单路千兆以太网。PHY 料号、MAC 及复用组待选。",
+      "capability": "两个 MAC 支持 RGMII 千兆连接，RMII 最高 100 Mbps。",
+      "circuit": "AIoT 默认 RGMII1 M1。若选 GMAC1，整组选 M0 或 M1，勿混用。核对 PHY 地址、复位、时钟方向和延迟分配。MDIO 外接 1.5–1.8 kΩ 上拉，RX 组 22 Ω 串阻靠 PHY，TX 组靠 SoC。",
+      "power": "GMAC0 对应 VCCIO4，与 SDMMC1 存在球位冲突。GMAC1 M0/M1 分别对应 VCCIO5/6，核对所选 PHY 的 IO 电平及绑带。",
+      "pcb": "RGMII 单端 50 Ω ±10%，收发组各对本方向时钟长差 < 120 mil，时钟全程包地。以 RTL8211F/FI 为例，PHY 至变压器的 MDI 差分 100 Ω ±10%，对内差 ≤ 5 mil。检查 RJ45 卡扣方向和隔离区禁布铜。",
+      "software": "设备树要对应所选 GMAC、PHY 地址、接口模式、时钟方向和延迟。测试协商速率、双向流量及反复断连。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 44,
+          "label": "SDMMC1 复用示例"
+        },
+        {
+          "id": "guide",
+          "page": 126,
+          "label": "GMAC0 接口"
+        },
+        {
+          "id": "guide",
+          "page": 127,
+          "label": "GMAC1 复用组"
+        },
+        {
+          "id": "guide",
+          "page": 128,
+          "label": "管理与匹配电阻"
+        },
+        {
+          "id": "guide",
+          "page": 185,
+          "label": "表 3-38 · RGMII"
+        },
+        {
+          "id": "guide",
+          "page": 186,
+          "label": "PHY 与隔离区域"
+        },
+        {
+          "id": "datasheet",
+          "page": 16
+        },
+        {
+          "id": "aiot",
+          "page": 1
+        },
+        {
+          "id": "aiot",
+          "page": 51
+        },
+        {
+          "id": "aiot",
+          "page": 52
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "HDMI Type-A",
+      "keys": [
+        "HDMITX"
+      ],
+      "plan": "单路全尺寸 HDMI Type-A 输出。",
+      "capability": "单路 HDMI TX。设计指南第 95 页列 4096 × 2160 @ 60 Hz，数据手册第 14 页列 4096 × 2304 @ 60 Hz。两份资料上限不同，本板输出规格待实测。",
+      "circuit": "四对 TMDS 在 SoC 端各线串 2.2 Ω，REXT 就近接 1.62 kΩ ±1% 至地。HPD 在座端串 1 kΩ，SoC 端建议加 100 nF。若保留 CEC，核对断电隔离。",
+      "power": "DDC 接口侧为 5 V，VCCIO7 的 SCL/SDA 必须做电平转换并防止反灌。Type-A 第 18 脚要求 4.8–5.3 V，1 µF 去耦靠近连接器。",
+      "pcb": "TMDS 差分 100 Ω ±10%，对内差 < 12 mil，时钟与数据长差 < 480 mil，总长 < 6000 mil。按 AIoT 第 41 页选择 Cj ≤ 0.4 pF 的保护器件，近座直通、无支路。",
+      "software": "核对显示控制器至 HDMI 的输出链路，检查热插拔和 EDID 读取，再验证目标分辨率及音频。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 95,
+          "label": "VOP 与 HDMI 输出"
+        },
+        {
+          "id": "guide",
+          "page": 96,
+          "label": "TMDS、REXT 与 HPD"
+        },
+        {
+          "id": "guide",
+          "page": 97,
+          "label": "DDC 与 CEC 隔离"
+        },
+        {
+          "id": "guide",
+          "page": 182,
+          "label": "表 3-35 · HDMI"
+        },
+        {
+          "id": "guide",
+          "page": 183,
+          "label": "TVS 与焊盘"
+        },
+        {
+          "id": "datasheet",
+          "page": 14
+        },
+        {
+          "id": "aiot",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 41
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "USB 3.0 OTG / 烧录",
+      "keys": [
+        "USB3_OTG0",
+        "USB3",
+        "MULTI_PHY0"
+      ],
+      "plan": "V5 拟用上层 USB-A 兼作烧录口，角色切换和防反灌电路待验证。整板由独立 Type-C 供电。",
+      "capability": "BootROM 支持 USB OTG Device 下载。高速通道使用 Multi-PHY0，与 SATA0 共用。",
+      "circuit": "只有 USB3_OTG0_DP/DM 可用于固件下载，必须同时接 VBUSDET。D± 各串 2.2 Ω。若引出 ID，按指南串 100 Ω 并预留 ESD。上层口的角色选择需另行设计。",
+      "power": "VBUSDET 由 VBUS 分压检测，有效高电平 2.7–3.3 V，建议脚边加 100 nF。烧录时关闭对外 5 V 并阻断反灌，保留插入检测。禁止直连两个供电端。",
+      "pcb": "D± 和 SuperSpeed 均为 90 Ω ±10%，对内差分别 < 20 mil、< 12 mil。SSTX 串 100 nF，电容对称靠近座子。高速收发对 ESD 器件寄生电容 ≤ 0.4 pF。",
+      "software": "检查控制器角色、PHY 模式、ID 输入和 VBUS 开关控制。分开验证引导阶段下载和系统里的 Host 模式。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 74,
+          "label": "唯一下载口"
+        },
+        {
+          "id": "guide",
+          "page": 76,
+          "label": "角色与 VBUSDET"
+        },
+        {
+          "id": "guide",
+          "page": 78,
+          "label": "供电与 ESD"
+        },
+        {
+          "id": "guide",
+          "page": 79,
+          "label": "表 2-18 · 匹配"
+        },
+        {
+          "id": "guide",
+          "page": 175,
+          "label": "USB 2.0 差分"
+        },
+        {
+          "id": "guide",
+          "page": 176,
+          "label": "USB 3.0 差分"
+        },
+        {
+          "id": "datasheet",
+          "page": 8
+        },
+        {
+          "id": "datasheet",
+          "page": 16
+        },
+        {
+          "id": "datasheet",
+          "page": 17
+        },
+        {
+          "id": "aiot",
+          "page": 15
+        },
+        {
+          "id": "aiot",
+          "page": 25
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "USB 3.0 Host",
+      "keys": [
+        "USB3_HOST1",
+        "USB3",
+        "MULTI_PHY1"
+      ],
+      "plan": "下层 USB-A 口固定为 Host。",
+      "capability": "独立 xHCI Host 支持 USB 2.0 与 SuperSpeed。Multi-PHY1 可选 USB 3.0 Host、SATA1 或 QSGMII / SGMII。",
+      "circuit": "下层口固定配对 HOST1 的 D± 与 MULTI_PHY1 的 SuperSpeed 收发线。D± 各串 2.2 Ω，SSTX 各串 100 nF，SSRX 各串 0 Ω。核对双层座上下层针序。",
+      "power": "5 V VBUS 建议用 GPIO 控制的限流开关，按总功率分配限流值。MULTI_PHY 的 0.9 V、1.8 V 电源保留 4.7 µF 与 100 nF 去耦。",
+      "pcb": "SuperSpeed 差分 90 Ω ±10%，每对内差 < 12 mil，总长 < 6000 mil。TX 与 RX 之间至少间隔 4 倍线宽，优先顶层走线，耦合电容对称靠座，ESD 器件靠座且寄生电容 ≤ 0.4 pF。",
+      "software": "检查 Host 控制器、PHY 复用及供电开关。分别用 USB 2.0 和 USB 3.0 设备确认协商速度。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 73,
+          "label": "控制器与 PHY"
+        },
+        {
+          "id": "guide",
+          "page": 75,
+          "label": "HOST1 配对"
+        },
+        {
+          "id": "guide",
+          "page": 78,
+          "label": "限流与去耦"
+        },
+        {
+          "id": "guide",
+          "page": 79,
+          "label": "表 2-18 · 匹配"
+        },
+        {
+          "id": "guide",
+          "page": 176,
+          "label": "表 3-25 · USB 3.0"
+        },
+        {
+          "id": "datasheet",
+          "page": 16
+        },
+        {
+          "id": "datasheet",
+          "page": 17
+        },
+        {
+          "id": "aiot",
+          "page": 15
+        },
+        {
+          "id": "aiot",
+          "page": 25
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "USB 2.0 Host ×2",
+      "keys": [
+        "USB2_HOST2",
+        "USB2_HOST3",
+        "USB2"
+      ],
+      "plan": "两个原生 Host 接口，首版不加独立 Hub。",
+      "capability": "芯片提供两个 USB 2.0 Host，支持高速、全速及低速，最高 480 Mbps。",
+      "circuit": "HOST2 和 HOST3 各自连接一对 D±，逐项核对上下层端口。每根数据线串 2.2 Ω，预留寄生电容 ≤ 3 pF 的 ESD 器件。",
+      "power": "两路 VBUS 均计入 5 V 峰值预算，建议用 GPIO 控制限流开关，是否独立使能待定。核对 USB2 模拟电源磁珠隔离与去耦。",
+      "pcb": "差分 90 Ω ±10%，DP 与 DM 长差 < 20 mil，总长 < 6000 mil。保持连续地参考，换层时对称加地过孔，中心距信号孔 ≤ 30 mil。",
+      "software": "核对控制器及 PHY 节点、电源引用。用不同速度设备并发插拔，检查是否影响另一端口。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 73,
+          "label": "原生 Host 数量"
+        },
+        {
+          "id": "guide",
+          "page": 77,
+          "label": "DP/DM 防护"
+        },
+        {
+          "id": "guide",
+          "page": 78,
+          "label": "主机限流"
+        },
+        {
+          "id": "guide",
+          "page": 175,
+          "label": "表 3-24 · USB 2.0"
+        },
+        {
+          "id": "guide",
+          "page": 176,
+          "label": "换层与回流"
+        },
+        {
+          "id": "datasheet",
+          "page": 16
+        },
+        {
+          "id": "aiot",
+          "page": 15
+        },
+        {
+          "id": "aiot",
+          "page": 25
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "MIPI CSI",
+      "keys": [
+        "MIPI_CSI_RX",
+        "CAM"
+      ],
+      "plan": "预留摄像头接口，模组与 FPC 针序待定。",
+      "capability": "CSI RX 支持单路四通道或两路双通道。手册给出的单通道上限为 2.5 Gbps。",
+      "circuit": "单路四通道时 D0–D3 共用 CLK0。拆为两路时 D0/D1 配 CLK0，D2/D3 配 CLK1。核对 FPC 触点顺序、I²C 地址、MCLK、复位及待机控制电平。",
+      "power": "CSI PHY 的 0.9 V、1.8 V 按参考电路用磁珠隔离并就近去耦。模组供电时序按传感器规格确定，AIoT 第 37 页仅为示例。",
+      "pcb": "差分 100 Ω ±10%，对内差 < 12 mil，对间差 < 36 mil，板上总长 < 6000 mil。对间及与其他信号间隔均 ≥ 3 倍线宽，保持完整地参考。",
+      "software": "在设备树核对传感器地址、时钟和数据通道顺序，检查接收端与 ISP 链路，再测试取帧。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 91,
+          "label": "CSI 通道与时钟"
+        },
+        {
+          "id": "guide",
+          "page": 92,
+          "label": "CSI 电源与连接"
+        },
+        {
+          "id": "guide",
+          "page": 95,
+          "label": "相机控制与时序"
+        },
+        {
+          "id": "guide",
+          "page": 180,
+          "label": "表 3-30 · CSI"
+        },
+        {
+          "id": "datasheet",
+          "page": 12
+        },
+        {
+          "id": "datasheet",
+          "page": 13
+        },
+        {
+          "id": "aiot",
+          "page": 17
+        },
+        {
+          "id": "aiot",
+          "page": 37
+        },
+        {
+          "id": "aiot",
+          "page": 38
+        },
+        {
+          "id": "aiot",
+          "page": 39
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "MIPI DSI",
+      "keys": [
+        "MIPI_DSI_TX0",
+        "MIPI_DSI_TX1"
+      ],
+      "plan": "规划显示屏接口，控制器、屏及背光待选。",
+      "capability": "两个 DSI 发送通道，每通道可用四条数据线。双 MIPI 模式与 LVDS 互斥。",
+      "circuit": "TX0 与 LVDS 共用 PHY，TX1 可单独使用。按屏规格确定通道数，核对 FPC 的时钟、数据顺序和极性。指南建议差分线直连并预留共模电感位置。",
+      "power": "按选用的 TX 端核对 0.9 V、1.8 V 模拟电源磁珠隔离和去耦。面板逻辑、复位及背光另按屏规格核对使能顺序和 PWM 电平。",
+      "pcb": "差分 100 Ω ±10%，对内差 < 12 mil，对间差 < 36 mil，板上总长 < 6000 mil。对间及与其他信号间隔均 ≥ 3 倍线宽，避开背光开关回路。",
+      "software": "核对面板初始化序列、时钟、通道数、显示时序和背光极性，测试冷启动与休眠恢复。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 99,
+          "label": "TX0 与 LVDS"
+        },
+        {
+          "id": "guide",
+          "page": 100,
+          "label": "TX1 与双路 DSI"
+        },
+        {
+          "id": "guide",
+          "page": 181,
+          "label": "表 3-32 · DSI"
+        },
+        {
+          "id": "datasheet",
+          "page": 14
+        },
+        {
+          "id": "datasheet",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 42
+        },
+        {
+          "id": "aiot",
+          "page": 43
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "3.5 mm 音频",
+      "keys": [
+        "I2S1",
+        "ACODEC"
+      ],
+      "plan": "保留 3.5 mm 音频座。耳机、麦克风及检测方式待定。",
+      "capability": "RK3568 的 I2S1 支持多声道。RK809 带音频功能，可参考原厂耳机链路。",
+      "circuit": "AIoT 通过 I2S1 M0 接 RK809。按三段耳机或四段耳麦选配拾音电路。HP_DET 串 1 kΩ、加 100 nF 并预留 ESD，左右声道输出也需保护。",
+      "power": "RK809-5 的 I²S 接口电平由 LDO4 决定，核对 SoC 对应 IO 域。第 33 脚还供内部电荷泵，耳机方案也要保留供电及滤波。",
+      "pcb": "左右声道各自包地，建议线宽 > 10 mil，避免紧耦合。HP_SNS 在两声道之间伴随布线，经串阻在耳机座地脚处接地。",
+      "software": "核对声卡路由、I²S 主从关系和采样时钟。分别测试左右声道、插拔检测和静音。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 63,
+          "label": "LDO4 与音频 IO"
+        },
+        {
+          "id": "guide",
+          "page": 121,
+          "label": "耳机与 HP_SNS"
+        },
+        {
+          "id": "guide",
+          "page": 122,
+          "label": "检测与电荷泵"
+        },
+        {
+          "id": "guide",
+          "page": 184,
+          "label": "耳机布线"
+        },
+        {
+          "id": "datasheet",
+          "page": 15
+        },
+        {
+          "id": "aiot",
+          "page": 20
+        },
+        {
+          "id": "aiot",
+          "page": 22
+        },
+        {
+          "id": "aiot",
+          "page": 54
+        },
+        {
+          "id": "pmic",
+          "page": 39
+        },
+        {
+          "id": "pmic",
+          "page": 41
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "USB-C 5 V / RK809-5",
+      "keys": [
+        "PMIC",
+        "I2C0",
+        "supply"
+      ],
+      "plan": "Type-C 仅受电，目标为 5 V 输入及自动启动。",
+      "capability": "参考方案使用 RK809-5 与外部分立电源共同供电，PMIC 控制总线为 I²C0。",
+      "circuit": "本板以 Type-C 仅受电，需另核对 CC 识别、可用输入电流和输入保护。无电源键时按 RK809-5 的 VDC 自动开机路径设计，核算整板及外接负载启动电流。",
+      "power": "VDC 开机条件包括 VCC_RTC > 3.0 V，VDC > 0.55 V（推荐约 1.2 V）。EXT_EN 拉高后 1.5 ms 内 VCC9 须超过 3.0 V。按 RK809-5 固定时序实测各路输出。",
+      "pcb": "指南建议 SoC 与 RK809-5 间隔 20–50 mm，结合本板尺寸复核。BUCK 输出避免交叉，输入电容靠近供电脚，缩短开关回路，反馈线避开 SW 节点。",
+      "software": "核对设备树中 PMIC 地址、稳压器约束、IO 域供电、睡眠与唤醒状态。先确认硬件默认电压再调软件。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 62,
+          "label": "RK809-5 固定时序"
+        },
+        {
+          "id": "guide",
+          "page": 63,
+          "label": "VDC 自动开机"
+        },
+        {
+          "id": "guide",
+          "page": 67,
+          "label": "模块峰值电流"
+        },
+        {
+          "id": "guide",
+          "page": 142,
+          "label": "PMIC 布局"
+        },
+        {
+          "id": "aiot",
+          "page": 5
+        },
+        {
+          "id": "aiot",
+          "page": 9
+        },
+        {
+          "id": "aiot",
+          "page": 21
+        },
+        {
+          "id": "aiot",
+          "page": 22
+        },
+        {
+          "id": "aiot",
+          "page": 23
+        },
+        {
+          "id": "pmic",
+          "page": 26
+        },
+        {
+          "id": "pmic",
+          "page": 30
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "40 针扩展",
+      "keys": [
+        "gpio"
+      ],
+      "plan": "2 × 20 排针。物理位置参考树莓派，功能逐针确认。",
+      "capability": "GPIO 支持电平和边沿中断。每个球位的可用功能、上下拉及驱动能力取决于引脚。",
+      "circuit": "先定电源、地与 1 号针。每组总线统一选择 M0、M1 或 M2，禁止混接。与板载外设逐针查重，例如 GPIO2_A3 的 SDMMC1_D0、GMAC0_RXD2 和 UART6_RX_M0 只能选一项。",
+      "power": "按每针所在域核实 1.8 V 或 3.3 V 逻辑、上拉电源和设备树电压配置。排针的 5 V 供电与 GPIO 逻辑电平分开标注。",
+      "pcb": "校对正反面和奇偶号，留出扩展板下方净空及装配空间。检查所有外引信号的静电防护。",
+      "software": "记录物理针号、球位、GPIO、CFG 和复用组。检查复位默认态，管脚名后缀 _u、_d、_z 分别代表上拉、下拉和高阻。另查启动配置脚。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 44,
+          "label": "GPIO 后缀与复用组"
+        },
+        {
+          "id": "guide",
+          "page": 45,
+          "label": "IO 电压域"
+        },
+        {
+          "id": "datasheet",
+          "page": 18
+        },
+        {
+          "id": "datasheet",
+          "page": 55
+        },
+        {
+          "id": "aiot",
+          "page": 6
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "UART2 调试",
+      "keys": [
+        "UART2"
+      ],
+      "plan": "预留调试串口，V5 草案选用 M0。",
+      "capability": "RK3568 有十个 UART。UART2 提供 M0 与 M1 两组收发位置。",
+      "circuit": "指南默认 UART2_RX_M0 与 UART2_TX_M0。两线各串 100 Ω，并加 TVS。勿混接 M0/M1，若改用 M1 还须检查 microSD 的球位冲突。",
+      "power": "核对串口电平、共地及调试器供电方向。参考图排针设有电源脚，本板针序另定。",
+      "pcb": "优先预留 2.54 mm 排针。若空间不足，指南建议测试点尺寸 ≥ 0.7 mm。按板端收发方向标注 TX、RX 和 GND。",
+      "software": "依次检查早期调试输出、引导程序和内核控制台的串口、复用组、波特率与终端设置。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 25,
+          "label": "图 2-11 · 调试串口"
+        },
+        {
+          "id": "guide",
+          "page": 44,
+          "label": "UART 同组约束"
+        },
+        {
+          "id": "datasheet",
+          "page": 17
+        },
+        {
+          "id": "datasheet",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 13
+        },
+        {
+          "id": "aiot",
+          "page": 14
+        },
+        {
+          "id": "aiot",
+          "page": 65
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "RESET / MASKROM",
+      "keys": [
+        "reset",
+        "EMMC"
+      ],
+      "plan": "只保留复位和 Maskrom 两个按键，烧录使用上层 OTG 口。",
+      "capability": "复位作用于系统复位路径。原厂图中 eMMC 方案另用数据线测试点进入 Maskrom，未提供专用 MASKROM GPIO。",
+      "circuit": "RESET 接入 RK809-5 的 RESETB 与 SoC 的 nPOR 复位路径。指南给出的 Maskrom 应急方案是预留 eMMC D0 或 CLK 测试点。V5 的独立按键仍需复核隔离和信号负载。",
+      "power": "nPOR 低有效，复位至少保持 100 个 24 MHz 时钟周期。上拉电压与 PMUIO1 一致，核对 nPOR、RESETB 处的 100 nF 滤波。",
+      "pcb": "RESET 路径按按键 → TVS → 100 Ω → 近芯片滤波电容布置，远离开关电源。eMMC 测试点在线上，避免为按键拉出长支路。",
+      "software": "分别验证冷启动、复位和 OTG 下载。指南将 eMMC 测试点方案用于异常恢复，识别 Maskrom 后须释放，日常升级另走正常下载流程。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 21,
+          "label": "复位时长与上拉"
+        },
+        {
+          "id": "guide",
+          "page": 22,
+          "label": "复位路径"
+        },
+        {
+          "id": "guide",
+          "page": 23,
+          "label": "RESETB 行为"
+        },
+        {
+          "id": "guide",
+          "page": 37,
+          "label": "eMMC 异常恢复"
+        },
+        {
+          "id": "guide",
+          "page": 63,
+          "label": "RESETB 滤波"
+        },
+        {
+          "id": "guide",
+          "page": 142,
+          "label": "复位键防护"
+        },
+        {
+          "id": "datasheet",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 7
+        },
+        {
+          "id": "aiot",
+          "page": 13
+        },
+        {
+          "id": "aiot",
+          "page": 14
+        },
+        {
+          "id": "aiot",
+          "page": 66
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "RTC 电池座",
+      "keys": [
+        "CLK32K",
+        "I2C0"
+      ],
+      "plan": "预留两针电池座。后备时钟路径尚未确定。",
+      "capability": "RK809-5 内置 RTC，指南给出的 RTC 电流约 35–50 µA。若用纽扣电池保时，原厂建议另用低功耗 RTC。断电保时与定时开机需分别验证。",
+      "circuit": "若选外置 RTC，核对 I²C 上拉电源、中断、后备供电切换及闹钟开机路径。另确认 SoC 休眠用的 32.768 kHz 时钟来源和电平。",
+      "power": "RK809-5 的 VCC_RTC 还给内部逻辑供电，须最先或同步上电，不可将其当作独立电池输入。核对电池类型与漏电，禁止向一次电池充电。",
+      "pcb": "核对电池端子极性与防误插。晶体及负载网络按所选时钟器件要求布置，避开开关电源。",
+      "software": "核对启用的 RTC 驱动和时钟来源，分别测试拔主电保持、走时偏差和需要的闹钟功能。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 21,
+          "label": "32.768 kHz 时钟"
+        },
+        {
+          "id": "guide",
+          "page": 63,
+          "label": "纽扣电池与 RTC 选型"
+        },
+        {
+          "id": "pmic",
+          "page": 41
+        },
+        {
+          "id": "aiot",
+          "page": 7
+        },
+        {
+          "id": "aiot",
+          "page": 9
+        },
+        {
+          "id": "aiot",
+          "page": 23
+        },
+        {
+          "id": "board"
+        }
+      ]
+    },
+    {
+      "title": "5 V 风扇",
+      "keys": [],
+      "plan": "草案预留 5 V 两针风扇口，默认无测速及独立 PWM 针脚。",
+      "capability": "两针接口是板级供电负载，无需预先占用 SoC 引脚。",
+      "circuit": "直供或开关控制待定。若后续增加调速，应按风扇类型选驱动和控制信号。",
+      "power": "核对风扇额定与启动电流、连接器容量、5 V 输入预算和必要的负载保护。",
+      "pcb": "核对风扇极性、散热器及线缆净空。按指南热设计建议，保证机壳内外有换热通路，并分散 SoC、PMIC、电感等热源。两针接口是本板规划。",
+      "software": "直供无需申请 GPIO。用片内温度传感器记录满载温升与降频，验证装壳后的散热效果。若改为开关控制，再定义启动状态和故障处理。",
+      "refs": [
+        {
+          "id": "guide",
+          "page": 191,
+          "label": "片内温控策略"
+        },
+        {
+          "id": "guide",
+          "page": 192,
+          "label": "散热与器件布局"
+        },
+        {
+          "id": "board"
+        }
+      ]
+    }
+  ],
+  "extra": [
+    {
+      "title": "I²C",
+      "keys": [
+        "I2C0",
+        "I2C1",
+        "I2C2",
+        "I2C3",
+        "I2C4",
+        "I2C5"
+      ],
+      "capability": "六个控制器，支持 7 位和 10 位地址。",
+      "circuit": "对照原厂总线图记录各从设备地址及上拉电源。同一接口的 SCL 和 SDA 需采用匹配的复用组。",
+      "power": "检查上拉电源和阻值，按总线长度及负载评估边沿。",
+      "software": "核对频率、地址、复用与从设备节点。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 17
+        },
+        {
+          "id": "aiot",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "title": "SPI",
+      "keys": [
+        "SPI0",
+        "SPI1",
+        "SPI2",
+        "SPI3"
+      ],
+      "capability": "四个 SPI 控制器，可通过软件选择主从角色。",
+      "circuit": "核对时钟、收发和片选。不同 M 组提供的片选数可能不同。",
+      "power": "检查从设备的 IO 电压、片选上电状态和时钟走线支路。",
+      "software": "核对主从模式、片选号、极性、相位和最高时钟。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 17
+        }
+      ]
+    },
+    {
+      "title": "PWM",
+      "keys": [
+        "PWM0",
+        "PWM1",
+        "PWM2",
+        "PWM3",
+        "PWM4",
+        "PWM5",
+        "PWM6",
+        "PWM7",
+        "PWM8",
+        "PWM9",
+        "PWM10",
+        "PWM11",
+        "PWM12",
+        "PWM13",
+        "PWM14",
+        "PWM15"
+      ],
+      "capability": "16 路 PWM，支持捕获、连续与单次输出。",
+      "circuit": "核对是否与红外或背光功能争用，以及外接驱动是否支持所选极性。",
+      "power": "核对上电默认值与外设使能。大电流负载由驱动级承担。",
+      "software": "核对周期、占空比、反相设置和休眠时的输出状态。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 42
+        },
+        {
+          "id": "aiot",
+          "page": 64
+        }
+      ]
+    },
+    {
+      "title": "UART",
+      "keys": [
+        "UART0",
+        "UART1",
+        "UART2",
+        "UART3",
+        "UART4",
+        "UART5",
+        "UART6",
+        "UART7",
+        "UART8",
+        "UART9"
+      ],
+      "capability": "十个 UART，硬件流控支持范围需逐路检查。",
+      "circuit": "同一控制器收发信号选择同一 M 组，按需要核对流控线。",
+      "power": "检查 IO 电平、共地、收发方向与外接转换器。",
+      "software": "选用同一引脚组，检查调试控制台占用和串口参数。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 17
+        },
+        {
+          "id": "datasheet",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 68
+        }
+      ]
+    },
+    {
+      "title": "CAN",
+      "keys": [
+        "CAN0",
+        "CAN1",
+        "CAN2"
+      ],
+      "capability": "框图列出三路 CAN。",
+      "circuit": "AIoT 在未装 microSD 时可选 CAN0 M1。外接收发器负责连接总线。",
+      "power": "按收发器料号核对主电源、VIO、待机脚与端接方案。",
+      "software": "确认复用、总线速率、采样点和收发器待机控制。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 19
+        },
+        {
+          "id": "aiot",
+          "page": 68
+        }
+      ]
+    },
+    {
+      "title": "PCIe / SATA",
+      "keys": [
+        "MULTI_PHY",
+        "PCIE20",
+        "PCIE30",
+        "PCIE30X1",
+        "PCIE30X2",
+        "SATA",
+        "SATA0",
+        "SATA1",
+        "SATA2",
+        "QSGMII"
+      ],
+      "capability": "Multi-PHY0 在 OTG 与 SATA0 间选择，Multi-PHY1 复用 Host、SATA1 和网络接口，Multi-PHY2 复用 PCIe、SATA2 和网络接口。PCIe 3.0 为独立 PHY。",
+      "circuit": "先确认实际启用的控制器与 PHY，再核对参考时钟、复位、差分对及供电。",
+      "power": "按最终接口标准选择阻抗和耦合方案，复核供电滤波、连线极性及回流。",
+      "software": "检查 PHY 模式、端点角色、通道宽度与复位顺序。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 16
+        },
+        {
+          "id": "datasheet",
+          "page": 17
+        },
+        {
+          "id": "aiot",
+          "page": 10
+        },
+        {
+          "id": "aiot",
+          "page": 15
+        }
+      ]
+    },
+    {
+      "title": "模拟采样",
+      "keys": [
+        "SARADC",
+        "TSADC"
+      ],
+      "capability": "SARADC 为 10 位、8 路单端输入。TSADC 支持两个温度传感器。",
+      "circuit": "区分外部采样输入、按键分压与温控保护信号。",
+      "power": "核对参考电压、最大输入、滤波和传感器回流，确认复位时默认状态。",
+      "software": "核对采样通道和换算关系，校验温控阈值。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 18
+        },
+        {
+          "id": "aiot",
+          "page": 16
+        },
+        {
+          "id": "aiot",
+          "page": 66
+        }
+      ]
+    },
+    {
+      "title": "串行闪存",
+      "keys": [
+        "FSPI"
+      ],
+      "capability": "BootROM 支持 SPI Flash 启动。",
+      "circuit": "与 eMMC、并行 Flash 复用部分资源，先评估存储方案和装配选项。",
+      "power": "检查 VCCIO2 域、FLASH_VOL_SEL 及器件电平，控制时钟支路。",
+      "software": "核对上电读取模式、引导介质和控制器引脚组。",
+      "refs": [
+        {
+          "id": "datasheet",
+          "page": 8
+        },
+        {
+          "id": "aiot",
+          "page": 24
+        },
+        {
+          "id": "aiot",
+          "page": 36
+        }
+      ]
+    }
+  ],
+  "directionRef": {
+    "id": "pinout",
+    "label": "06.PinOut Information · Direction"
+  },
+  "directions": {
+    "A2": {
+      "DDR3_ODT1": "O",
+      "LPDDR3_ODT0": "O"
+    },
+    "A4": {
+      "DDR4_CLKN": "O",
+      "LPDDR4_CLKN_A": "O",
+      "DDR3_CLKN": "O",
+      "LPDDR3_CLKN": "O"
+    },
+    "A5": {
+      "DDR4_A9": "O",
+      "LPDDR4_CLKN_B": "O",
+      "DDR3_A5": "O"
+    },
+    "A7": {
+      "DDR4_A6": "O",
+      "LPDDR4_A1_B": "O",
+      "DDR3_A13": "O",
+      "LPDDR3_A1": "O"
+    },
+    "A8": {
+      "DDR4_A7": "O",
+      "LPDDR4_ODT0_CA_B": "O",
+      "DDR3_A8": "O"
+    },
+    "A9": {
+      "DDR4_DQU5_B": "B",
+      "LPDDR4_DQ1_B": "B",
+      "DDR3_DQ17": "B"
+    },
+    "A11": {
+      "DDR4_DQSU_P_B": "B",
+      "LPDDR4_DQS0P_B": "B",
+      "DDR3_DQS2P": "B",
+      "LPDDR3_DQS0P": "B"
+    },
+    "A12": {
+      "DDR4_DQU0_B": "B",
+      "LPDDR4_DQ4_B": "B",
+      "DDR3_DQ20": "B"
+    },
+    "A13": {
+      "DDR4_DQL5_B": "B",
+      "LPDDR4_DQ13_B": "B",
+      "DDR3_DQ29": "B"
+    },
+    "A15": {
+      "DDR4_DQSL_N_B": "B",
+      "LPDDR4_DQS1N_B": "B",
+      "DDR3_DQS3N": "B",
+      "LPDDR3_DQS2N": "B"
+    },
+    "A16": {
+      "DDR4_DQL0_B": "B",
+      "LPDDR4_DQ8_B": "B",
+      "DDR3_DQ24": "B"
+    },
+    "A17": {
+      "DDR4_DQL4_B": "B",
+      "LPDDR4_DQ10_B": "B",
+      "DDR3_DQ26": "B"
+    },
+    "A19": {
+      "GPIO1_A2": "B",
+      "I2S1_MCLK_M0": "B",
+      "UART3_RTSn_M0": "O",
+      "SCR_CLK": "O",
+      "PCIE30X1_PERSTn_M2": "B"
+    },
+    "A20": {
+      "GPIO1_A5": "B",
+      "I2S1_LRCK_TX_M0": "B",
+      "UART4_RTSn_M0": "O",
+      "SCR_RST": "O",
+      "PCIE30X1_CLKREQn_M2": "B",
+      "ACODEC_DAC_SYNC": "O"
+    },
+    "A21": {
+      "GPIO1_B2": "B",
+      "I2S1_SDO3_M0": "O",
+      "I2S1_SDI1_M0": "I",
+      "PDM_SDI1_M0": "I",
+      "PCIE20_PERSTn_M2": "B"
+    },
+    "A22": {
+      "GPIO1_D0": "B",
+      "FSPI_CLK": "O",
+      "FLASH_ALE": "O"
+    },
+    "A23": {
+      "GPIO1_C5": "B",
+      "EMMC_CLKOUT": "O",
+      "FLASH_DQS": "B"
+    },
+    "A24": {
+      "GPIO1_B4": "B",
+      "EMMC_D0": "B",
+      "FLASH_D0": "B"
+    },
+    "A25": {
+      "GPIO1_C0": "B",
+      "EMMC_D4": "B",
+      "FLASH_D4": "B"
+    },
+    "A26": {
+      "GPIO1_C6": "B",
+      "EMMC_DATA_STROBE": "I",
+      "FSPI_CS1n": "O",
+      "FLASH_CLE": "O"
+    },
+    "A27": {
+      "GPIO1_D4": "B",
+      "FSPI_D3": "B",
+      "FLASH_CS1n": "O"
+    },
+    "B1": {
+      "DDR4_A2": "O",
+      "LPDDR4_A1_A": "O",
+      "DDR3_A4": "O",
+      "LPDDR3_A6": "O"
+    },
+    "B2": {
+      "LPDDR3_ODT1": "O"
+    },
+    "B3": {
+      "DDR4_CKE": "O",
+      "LPDDR4_CKE0_A": "O",
+      "DDR3_CKE": "O",
+      "LPDDR3_CKE": "O"
+    },
+    "B4": {
+      "DDR4_CLKP": "O",
+      "LPDDR4_CLKP_A": "O",
+      "DDR3_CLKP": "O",
+      "LPDDR3_CLKP": "O"
+    },
+    "B6": {
+      "DDR4_A0": "O",
+      "LPDDR4_CLKP_B": "O",
+      "DDR3_A9": "O"
+    },
+    "B7": {
+      "DDR4_A5": "O",
+      "LPDDR4_A5_B": "O",
+      "DDR3_A11": "O",
+      "LPDDR3_A2": "O"
+    },
+    "B8": {
+      "DDR4_A13": "O",
+      "LPDDR4_A0_B": "O",
+      "DDR3_A14": "O",
+      "LPDDR3_A0": "O"
+    },
+    "B10": {
+      "DDR4_DQU7_B": "B",
+      "LPDDR4_DQ0_B": "B",
+      "DDR3_DQ16": "B"
+    },
+    "B11": {
+      "DDR4_DQSU_N_B": "B",
+      "LPDDR4_DQS0N_B": "B",
+      "DDR3_DQS2N": "B",
+      "LPDDR3_DQS0N": "B"
+    },
+    "B13": {
+      "DDR4_DQL7_B": "B",
+      "LPDDR4_DQ12_B": "B",
+      "DDR3_DQ28": "B"
+    },
+    "B14": {
+      "DDR4_DQL3_B": "B",
+      "LPDDR4_DQ15_B": "B",
+      "DDR3_DQ31": "B"
+    },
+    "B15": {
+      "DDR4_DQSL_P_B": "B",
+      "LPDDR4_DQS1P_B": "B",
+      "DDR3_DQS3P": "B",
+      "LPDDR3_DQS2P": "B"
+    },
+    "B17": {
+      "DDR4_DQL2_B": "B",
+      "LPDDR4_DQ9_B": "B",
+      "DDR3_DQ25": "B"
+    },
+    "B18": {
+      "DDR4_DQL6_B": "B",
+      "LPDDR4_DQ11_B": "B",
+      "DDR3_DQ27": "B"
+    },
+    "B19": {
+      "GPIO1_A3": "B",
+      "I2S1_SCLK_TX_M0": "B",
+      "UART3_CTSn_M0": "I",
+      "SCR_IO": "B",
+      "PCIE30X1_WAKEn_M2": "B",
+      "ACODEC_DAC_CLK": "O"
+    },
+    "B20": {
+      "GPIO1_A7": "B",
+      "I2S1_SDO0_M0": "O",
+      "UART4_CTSn_M0": "I",
+      "SCR_DET": "I",
+      "AUDIOPWM_ROUT_N": "O",
+      "ACODEC_DAC_DATAL": "O"
+    },
+    "B21": {
+      "GPIO1_B3": "B",
+      "I2S1_SDI0_M0": "I",
+      "PDM_SDI0_M0": "I"
+    },
+    "B22": {
+      "GPIO1_C4": "B",
+      "EMMC_CMD": "B",
+      "FLASH_WRn": "B"
+    },
+    "B24": {
+      "GPIO1_B6": "B",
+      "EMMC_D2": "B",
+      "FLASH_D2": "B"
+    },
+    "B25": {
+      "GPIO1_C3": "B",
+      "EMMC_D7": "B",
+      "FLASH_D7": "B"
+    },
+    "B27": {
+      "SARADC_VIN0": "I"
+    },
+    "B28": {
+      "GPIO2_A5": "B",
+      "SDMMC1_D2": "B",
+      "GMAC0_RXCLK": "I",
+      "UART7_RX_M0": "I"
+    },
+    "C1": {
+      "DDR4_A8": "O",
+      "LPDDR4_ODT0_CA_A": "O",
+      "DDR3_A6": "O",
+      "LPDDR3_A9": "O"
+    },
+    "C2": {
+      "DDR4_A11": "O",
+      "LPDDR4_A0_A": "O",
+      "DDR3_A7": "O",
+      "LPDDR3_A8": "O"
+    },
+    "C4": {
+      "DDR4_A12": "O",
+      "LPDDR4_A3_A": "O",
+      "DDR3_BA2": "O"
+    },
+    "C5": {
+      "LPDDR4_A4_A": "O",
+      "DDR3_A15": "O",
+      "LPDDR3_A5": "O"
+    },
+    "C20": {
+      "GPIO1_A6": "B",
+      "I2S1_LRCK_RX_M0": "B",
+      "UART4_TX_M0": "O",
+      "PDM_CLK0_M0": "O",
+      "AUDIOPWM_ROUT_P": "O"
+    },
+    "C21": {
+      "GPIO1_B5": "B",
+      "EMMC_D1": "B",
+      "FLASH_D1": "B"
+    },
+    "C23": {
+      "GPIO1_D3": "B",
+      "FSPI_CS0n": "O",
+      "FLASH_CS0n": "O"
+    },
+    "C24": {
+      "GPIO1_D1": "B",
+      "FSPI_D0": "B",
+      "FLASH_RDY": "I"
+    },
+    "C26": {
+      "SARADC_VIN1": "I"
+    },
+    "C27": {
+      "GPIO2_A6": "B",
+      "SDMMC1_D3": "B",
+      "GMAC0_TXD2": "O",
+      "UART7_TX_M0": "O"
+    },
+    "C28": {
+      "GPIO2_A7": "B",
+      "SDMMC1_CMD": "B",
+      "GMAC0_TXD3": "O",
+      "UART9_RX_M0": "I"
+    },
+    "D1": {
+      "DDR4_DQL6_A": "B",
+      "LPDDR4_DQ3_A": "B",
+      "DDR3_DQ3": "B",
+      "LPDDR3_DQ9": "B"
+    },
+    "D5": {
+      "LPDDR4_A5_A": "O",
+      "LPDDR3_A7": "O"
+    },
+    "D6": {
+      "DDR4_A10": "O",
+      "LPDDR4_CKE0_B": "O",
+      "DDR3_A10": "O"
+    },
+    "D8": {
+      "DDR4_ODT1": "O"
+    },
+    "D9": {
+      "DDR4_A4": "O",
+      "LPDDR4_A3_B": "O",
+      "DDR3_BA1": "O",
+      "LPDDR3_A3": "O"
+    },
+    "D12": {
+      "DDR4_DQU3_B": "B",
+      "LPDDR4_DQ2_B": "B",
+      "DDR3_DQ18": "B"
+    },
+    "D14": {
+      "DDR4_DMU_B": "B",
+      "LPDDR4_DM0_B": "B",
+      "DDR3_DM2": "O",
+      "LPDDR3_DM0": "O"
+    },
+    "D15": {
+      "DDR4_DQU6_B": "B",
+      "LPDDR4_DQ5_B": "B",
+      "DDR3_DQ21": "B"
+    },
+    "D17": {
+      "DDR4_DQL1_B": "B",
+      "LPDDR4_DQ14_B": "B",
+      "DDR3_DQ30": "B"
+    },
+    "D18": {
+      "GPIO1_A0": "B",
+      "I2C3_SDA_M0": "B",
+      "UART3_RX_M0": "I",
+      "CAN1_RX_M0": "I",
+      "AUDIOPWM_LOUT_P": "O",
+      "ACODEC_ADC_DATA": "I"
+    },
+    "D20": {
+      "GPIO1_B0": "B",
+      "I2S1_SDO1_M0": "O",
+      "I2S1_SDI3_M0": "I",
+      "PDM_SDI3_M0": "I",
+      "PCIE20_CLKREQn_M2": "B",
+      "ACODEC_DAC_DATAR": "O"
+    },
+    "D21": {
+      "GPIO1_B7": "B",
+      "EMMC_D3": "B",
+      "FLASH_D3": "B"
+    },
+    "D23": {
+      "GPIO1_D2": "B",
+      "FSPI_D1": "B",
+      "FLASH_RDn": "O"
+    },
+    "D24": {
+      "SARADC_VIN2": "I"
+    },
+    "D26": {
+      "GPIO2_B1": "B",
+      "SDMMC1_PWREN": "O",
+      "I2C4_SDA_M1": "B",
+      "UART8_RTSn_M0": "O",
+      "CAN2_RX_M1": "I"
+    },
+    "D27": {
+      "GPIO2_B0": "B",
+      "SDMMC1_CLK": "O",
+      "GMAC0_TXCLK": "O",
+      "UART9_TX_M0": "O"
+    },
+    "E1": {
+      "DDR4_DQL2_A": "B",
+      "LPDDR4_DQ1_A": "B",
+      "DDR3_DQ1": "B",
+      "LPDDR3_DQ14": "B"
+    },
+    "E2": {
+      "DDR4_DQL4_A": "B",
+      "LPDDR4_DQ2_A": "B",
+      "DDR3_DQ2": "B",
+      "LPDDR3_DQ10": "B"
+    },
+    "E4": {
+      "LPDDR4_A2_A": "O",
+      "DDR3_A0": "O"
+    },
+    "E6": {
+      "LPDDR4_CKE1_B": "O"
+    },
+    "E8": {
+      "DDR4_ODT0": "O",
+      "DDR3_ODT0": "O"
+    },
+    "E9": {
+      "DDR4_BA1": "O",
+      "LPDDR4_A4_B": "O",
+      "DDR3_A12": "O",
+      "LPDDR3_A4": "O"
+    },
+    "E11": {
+      "DDR4_BA0": "O",
+      "LPDDR4_A2_B": "O",
+      "DDR3_A1": "O"
+    },
+    "E12": {
+      "DDR4_DQU1_B": "B",
+      "LPDDR4_DQ3_B": "B",
+      "DDR3_DQ19": "B"
+    },
+    "E14": {
+      "DDR4_DQU2_B": "B",
+      "LPDDR4_DQ7_B": "B",
+      "DDR3_DQ23": "B"
+    },
+    "E15": {
+      "DDR4_DQU4_B": "B",
+      "LPDDR4_DQ6_B": "B",
+      "DDR3_DQ22": "B"
+    },
+    "E17": {
+      "DDR4_DML_B": "B",
+      "LPDDR4_DM1_B": "B",
+      "DDR3_DM3": "O",
+      "LPDDR3_DM2": "O"
+    },
+    "E18": {
+      "GPIO1_A1": "B",
+      "I2C3_SCL_M0": "B",
+      "UART3_TX_M0": "O",
+      "CAN1_TX_M0": "O",
+      "AUDIOPWM_LOUT_N": "O",
+      "ACODEC_ADC_CLK": "O"
+    },
+    "E20": {
+      "GPIO1_B1": "B",
+      "I2S1_SDO2_M0": "O",
+      "I2S1_SDI2_M0": "I",
+      "PDM_SDI2_M0": "I",
+      "PCIE20_WAKEn_M2": "B",
+      "ACODEC_ADC_SYNC": "O"
+    },
+    "E21": {
+      "GPIO1_C1": "B",
+      "EMMC_D5": "B",
+      "FLASH_D5": "B"
+    },
+    "E22": {
+      "GPIO1_C2": "B",
+      "EMMC_D6": "B",
+      "FLASH_D6": "B"
+    },
+    "E23": {
+      "SARADC_VIN3": "I"
+    },
+    "E25": {
+      "GPIO2_B2": "B",
+      "SDMMC1_DET": "I",
+      "I2C4_SCL_M1": "B",
+      "UART8_CTSn_M0": "I",
+      "CAN2_TX_M1": "O"
+    },
+    "E26": {
+      "GPIO2_C6": "B",
+      "CLK32K_OUT1": "O",
+      "UART8_RX_M0": "I",
+      "SPI1_CS1_M0": "B"
+    },
+    "E27": {
+      "GPIO2_A3": "B",
+      "SDMMC1_D0": "B",
+      "GMAC0_RXD2": "I",
+      "UART6_RX_M0": "I"
+    },
+    "E28": {
+      "GPIO2_A4": "B",
+      "SDMMC1_D1": "B",
+      "GMAC0_RXD3": "I",
+      "UART6_TX_M0": "O"
+    },
+    "F2": {
+      "DDR4_DQL0_A": "B",
+      "LPDDR4_DQ0_A": "B",
+      "DDR3_DQ0": "B",
+      "LPDDR3_DQ15": "B"
+    },
+    "F4": {
+      "DDR4_A3": "O",
+      "LPDDR4_CKE1_A": "O",
+      "DDR3_A3": "O"
+    },
+    "F5": {
+      "DDR4_A1": "O",
+      "DDR3_A2": "O"
+    },
+    "F7": {
+      "DDR4_BG1": "O",
+      "LPDDR4_ODT1_CA_A": "O",
+      "DDR3_BA0": "O"
+    },
+    "F8": {
+      "DDR4_BG0": "O",
+      "LPDDR4_ODT1_CA_B": "O"
+    },
+    "F18": {
+      "GPIO1_A4": "B",
+      "I2S1_SCLK_RX_M0": "B",
+      "UART4_RX_M0": "I",
+      "PDM_CLK1_M0": "O",
+      "SPDIF_TX_M0": "O"
+    },
+    "F20": {
+      "GPIO1_C7": "B",
+      "EMMC_RSTn": "O",
+      "FSPI_D2": "B",
+      "FLASH_WPn": "O"
+    },
+    "F21": {
+      "SARADC_VIN7": "I"
+    },
+    "F22": {
+      "SARADC_VIN5": "I"
+    },
+    "F24": {
+      "GPIO2_C0": "B",
+      "I2S2_LRCK_RX_M0": "B",
+      "GMAC0_RXDV_CRS": "I",
+      "UART6_CTSn_M0": "I",
+      "SPI1_CS0_M0": "B"
+    },
+    "F25": {
+      "GPIO2_C2": "B",
+      "I2S2_SCLK_TX_M0": "B",
+      "GMAC0_MCLKINOUT": "B",
+      "UART7_CTSn_M0": "I",
+      "SPI2_MISO_M0": "B"
+    },
+    "F26": {
+      "GPIO2_C5": "B",
+      "I2S2_SDI_M0": "I",
+      "GMAC0_RXER": "I",
+      "UART8_TX_M0": "O",
+      "SPI2_CS1_M0": "B"
+    },
+    "F27": {
+      "GPIO2_B6": "B",
+      "GMAC0_RXD0": "I",
+      "UART1_CTSn_M0": "I",
+      "SPI1_MISO_M0": "B"
+    },
+    "F28": {
+      "GPIO2_B3": "B",
+      "GMAC0_TXD0": "O",
+      "UART1_RX_M0": "I"
+    },
+    "G1": {
+      "DDR4_DQSL_P_A": "B",
+      "LPDDR4_DQS0P_A": "B",
+      "DDR3_DQS0P": "B",
+      "LPDDR3_DQS1P": "B"
+    },
+    "G2": {
+      "DDR4_DQSL_N_A": "B",
+      "LPDDR4_DQS0N_A": "B",
+      "DDR3_DQS0N": "B",
+      "LPDDR3_DQS1N": "B"
+    },
+    "G20": {
+      "SARADC_VIN6": "I"
+    },
+    "G21": {
+      "SARADC_VIN4": "I"
+    },
+    "G23": {
+      "GPIO2_C1": "B",
+      "I2S2_MCLK_M0": "B",
+      "ETH0_REFCLKO_25M": "O",
+      "UART7_RTSn_M0": "O",
+      "SPI2_CLK_M0": "B"
+    },
+    "G27": {
+      "GPIO2_B4": "B",
+      "GMAC0_TXD1": "O",
+      "UART1_TX_M0": "O"
+    },
+    "G28": {
+      "GPIO2_B5": "B",
+      "GMAC0_TXEN": "O",
+      "UART1_RTSn_M0": "O",
+      "SPI1_CLK_M0": "B"
+    },
+    "H1": {
+      "DDR4_DQL3_A": "B",
+      "LPDDR4_DQ6_A": "B",
+      "DDR3_DQ6": "B"
+    },
+    "H4": {
+      "DDR4_DQL1_A": "B",
+      "LPDDR4_DQ7_A": "B",
+      "DDR3_DQ7": "B"
+    },
+    "H5": {
+      "DDR4_DML_A": "B",
+      "LPDDR4_DM0_A": "B",
+      "DDR3_DM0": "O",
+      "LPDDR3_DM1": "O"
+    },
+    "H23": {
+      "GPIO2_C4": "B",
+      "I2S2_SDO_M0": "O",
+      "GMAC0_MDIO": "B",
+      "UART9_CTSn_M0": "I",
+      "SPI2_CS0_M0": "B"
+    },
+    "H24": {
+      "GPIO2_C3": "B",
+      "I2S2_LRCK_TX_M0": "B",
+      "GMAC0_MDC": "O",
+      "UART9_RTSn_M0": "O",
+      "SPI2_MOSI_M0": "B"
+    },
+    "H25": {
+      "GPIO2_B7": "B",
+      "I2S2_SCLK_RX_M0": "B",
+      "GMAC0_RXD1": "I",
+      "UART6_RTSn_M0": "O",
+      "SPI1_MOSI_M0": "B"
+    },
+    "H26": {
+      "GPIO1_D7": "B",
+      "SDMMC0_D2": "B",
+      "ARMJTAG_TCK": "I",
+      "UART5_CTSn_M0": "I"
+    },
+    "H27": {
+      "GPIO2_A1": "B",
+      "SDMMC0_CMD": "B",
+      "PWM10_M1": "B",
+      "UART5_RX_M0": "I",
+      "CAN0_TX_M1": "O"
+    },
+    "H28": {
+      "GPIO2_A2": "B",
+      "SDMMC0_CLK": "O",
+      "TEST_CLKOUT": "O",
+      "UART5_TX_M0": "O",
+      "CAN0_RX_M1": "I"
+    },
+    "J1": {
+      "DDR4_DQL7_A": "B",
+      "LPDDR4_DQ4_A": "B",
+      "DDR3_DQ4": "B",
+      "LPDDR3_DQ13": "B"
+    },
+    "J2": {
+      "DDR4_DQL5_A": "B",
+      "LPDDR4_DQ5_A": "B",
+      "DDR3_DQ5": "B"
+    },
+    "J4": {
+      "DDR4_DMU_A": "B",
+      "LPDDR4_DM1_A": "B",
+      "DDR3_DM1": "O",
+      "LPDDR3_DM3": "O"
+    },
+    "J6": {
+      "DDR4_DQU4_A": "B",
+      "LPDDR4_DQ13_A": "B",
+      "DDR3_DQ13": "B"
+    },
+    "J7": {
+      "DDR4_DQU6_A": "B",
+      "LPDDR4_DQ14_A": "B",
+      "DDR3_DQ14": "B"
+    },
+    "J23": {
+      "GPIO2_A0": "B",
+      "SDMMC0_D3": "B",
+      "ARMJTAG_TMS": "I",
+      "UART5_RTSn_M0": "O"
+    },
+    "J24": {
+      "GPIO1_D6": "B",
+      "SDMMC0_D1": "B",
+      "UART2_RX_M1": "I",
+      "UART6_RX_M1": "I",
+      "PWM9_M1": "B"
+    },
+    "J25": {
+      "GPIO1_D5": "B",
+      "SDMMC0_D0": "B",
+      "UART2_TX_M1": "O",
+      "UART6_TX_M1": "O",
+      "PWM8_M1": "B"
+    },
+    "J28": {
+      "EDP_TX_D0P": "O"
+    },
+    "K2": {
+      "DDR4_DQU2_A": "B",
+      "LPDDR4_DQ12_A": "B",
+      "DDR3_DQ12": "B"
+    },
+    "K27": {
+      "EDP_TX_D0N": "O"
+    },
+    "K28": {
+      "EDP_TX_D1P": "O"
+    },
+    "L1": {
+      "DDR4_DQSU_N_A": "B",
+      "LPDDR4_DQS1N_A": "B",
+      "DDR3_DQS1N": "B",
+      "LPDDR3_DQS3N": "B"
+    },
+    "L2": {
+      "DDR4_DQSU_P_A": "B",
+      "LPDDR4_DQS1P_A": "B",
+      "DDR3_DQS1P": "B",
+      "LPDDR3_DQS3P": "B"
+    },
+    "L4": {
+      "DDR4_DQU0_A": "B",
+      "LPDDR4_DQ15_A": "B",
+      "DDR3_DQ15": "B"
+    },
+    "L6": {
+      "DDR4_DQU5_A": "B",
+      "LPDDR4_DQ11_A": "B",
+      "DDR3_DQ11": "B"
+    },
+    "L7": {
+      "DDR4_DQU7_A": "B",
+      "LPDDR4_DQ10_A": "B",
+      "DDR3_DQ10": "B"
+    },
+    "L23": {
+      "USB3_OTG0_ID": "I"
+    },
+    "L25": {
+      "EDP_TX_AUXP": "B"
+    },
+    "L27": {
+      "EDP_TX_D1N": "O"
+    },
+    "L28": {
+      "EDP_TX_D2P": "O"
+    },
+    "M1": {
+      "DDR4_DQU3_A": "B",
+      "LPDDR4_DQ8_A": "B",
+      "DDR3_DQ8": "B"
+    },
+    "M24": {
+      "USB3_OTG0_VBUSDET": "I"
+    },
+    "M25": {
+      "EDP_TX_AUXN": "B"
+    },
+    "M27": {
+      "EDP_TX_D2N": "O"
+    },
+    "M28": {
+      "EDP_TX_D3P": "O"
+    },
+    "N2": {
+      "DDR4_DQU1_A": "B",
+      "LPDDR4_DQ9_A": "B",
+      "DDR3_DQ9": "B"
+    },
+    "N27": {
+      "EDP_TX_D3N": "O"
+    },
+    "P24": {
+      "USB3_HOST1_DP": "B"
+    },
+    "P25": {
+      "USB3_HOST1_DM": "B"
+    },
+    "P27": {
+      "USB3_OTG0_DP": "B"
+    },
+    "P28": {
+      "USB3_OTG0_DM": "B"
+    },
+    "R1": {
+      "USB2_HOST2_DM": "B"
+    },
+    "R2": {
+      "USB2_HOST2_DP": "B"
+    },
+    "R21": {
+      "MULTI_PHY_AVDD_0V9_2": "I"
+    },
+    "R24": {
+      "MULTI_PHY0_REFCLKP": "O"
+    },
+    "R25": {
+      "MULTI_PHY0_REFCLKN": "O"
+    },
+    "R27": {
+      "USB3_OTG0_SSRXN": "I",
+      "SATA0_RXN": "I"
+    },
+    "R28": {
+      "USB3_OTG0_SSRXP": "I",
+      "SATA0_RXP": "I"
+    },
+    "T1": {
+      "USB2_HOST3_DM": "B"
+    },
+    "T2": {
+      "USB2_HOST3_DP": "B"
+    },
+    "T27": {
+      "USB3_OTG0_SSTXN": "O",
+      "SATA0_TXN": "O"
+    },
+    "T28": {
+      "USB3_OTG0_SSTXP": "O",
+      "SATA0_TXP": "O"
+    },
+    "U2": {
+      "GPIO4_C1": "B",
+      "CIF_CLKIN": "I",
+      "EBC_SDCLK": "O",
+      "GMAC1_MCLKINOUT_M1": "B",
+      "UART1_CTSn_M1": "I",
+      "I2S2_SCLK_RX_M1": "B"
+    },
+    "U3": {
+      "GPIO4_C0": "B",
+      "CIF_CLKOUT": "O",
+      "EBC_GDCLK": "O",
+      "PWM11_IR_M1": "B"
+    },
+    "U4": {
+      "GPIO4_B7": "B",
+      "CIF_VSYNC": "I",
+      "EBC_SDOE": "O",
+      "GMAC1_MDIO_M1": "B",
+      "I2S2_SCLK_TX_M1": "B"
+    },
+    "U5": {
+      "GPIO4_B6": "B",
+      "CIF_HREF": "I",
+      "EBC_SDLE": "O",
+      "GMAC1_MDC_M1": "O",
+      "UART1_RTSn_M1": "O",
+      "I2S2_MCLK_M1": "B"
+    },
+    "U9": {
+      "VCCIO6_2": "I"
+    },
+    "U20": {
+      "PCIE30_AVDD_0V9_2": "I"
+    },
+    "U24": {
+      "MULTI_PHY1_REFCLKN": "O"
+    },
+    "U25": {
+      "MULTI_PHY1_REFCLKP": "O"
+    },
+    "U27": {
+      "USB3_HOST1_SSRXN": "I",
+      "SATA1_RXN": "I",
+      "QSGMII_RXN_M0": "I"
+    },
+    "U28": {
+      "USB3_HOST1_SSRXP": "I",
+      "SATA1_RXP": "I",
+      "QSGMII_RXP_M0": "I"
+    },
+    "V1": {
+      "GPIO4_B3": "B",
+      "I2C4_SCL_M0": "B",
+      "EBC_GDOE": "O",
+      "ETH1_REFCLKO_25M_M1": "O",
+      "SPI3_CLK_M0": "B",
+      "I2S2_SDO_M1": "O"
+    },
+    "V2": {
+      "GPIO4_B1": "B",
+      "ISP_PRELIGHT_TRIG": "O",
+      "EBC_SDCE3": "O",
+      "GMAC1_RXDV_CRS_M1": "I",
+      "I2S1_SDO2_M1": "O"
+    },
+    "V4": {
+      "GPIO4_B2": "B",
+      "I2C4_SDA_M0": "B",
+      "EBC_VCOM": "O",
+      "GMAC1_RXER_M1": "I",
+      "SPI3_MOSI_M0": "B",
+      "I2S2_SDI_M1": "I"
+    },
+    "V5": {
+      "GPIO4_B5": "B",
+      "I2C2_SCL_M1": "B",
+      "EBC_SDSHR": "O",
+      "CAN2_TX_M0": "O",
+      "I2S1_SDO3_M1": "O"
+    },
+    "V6": {
+      "GPIO4_B4": "B",
+      "I2C2_SDA_M1": "B",
+      "EBC_GDSP": "O",
+      "CAN2_RX_M0": "I",
+      "ISP_FLASH_TRIGIN": "O",
+      "VOP_BT656_CLK_M1": "O"
+    },
+    "V7": {
+      "GPIO4_B0": "B",
+      "CAM_CLKOUT1": "O",
+      "EBC_SDCE2": "O",
+      "GMAC1_RXD1_M1": "I",
+      "SPI3_MISO_M0": "B",
+      "I2S1_SDO1_M1": "O"
+    },
+    "V11": {
+      "VCCIO5_2": "I"
+    },
+    "V18": {
+      "HDMI_TX_AVDD_0V9_2": "I"
+    },
+    "V24": {
+      "PCIE20_REFCLKP": "B"
+    },
+    "V25": {
+      "PCIE20_REFCLKN": "B"
+    },
+    "V27": {
+      "USB3_HOST1_SSTXN": "O",
+      "SATA1_TXN": "O",
+      "QSGMII_TXN_M0": "O"
+    },
+    "V28": {
+      "USB3_HOST1_SSTXP": "O",
+      "SATA1_TXP": "O",
+      "QSGMII_TXP_M0": "O"
+    },
+    "W1": {
+      "GPIO4_A7": "B",
+      "CAM_CLKOUT0": "O",
+      "EBC_SDCE1": "O",
+      "GMAC1_RXD0_M1": "I",
+      "SPI3_CS1_M0": "B",
+      "I2S1_LRCK_RX_M1": "B"
+    },
+    "W2": {
+      "GPIO4_A6": "B",
+      "ISP_FLASHTRIGOUT": "O",
+      "EBC_SDCE0": "O",
+      "GMAC1_TXEN_M1": "O",
+      "SPI3_CS0_M0": "B",
+      "I2S1_SCLK_RX_M1": "B"
+    },
+    "W27": {
+      "PCIE20_TXP": "O",
+      "SATA2_TXP": "O",
+      "QSGMII_TXP_M1": "O"
+    },
+    "W28": {
+      "PCIE20_TXN": "O",
+      "SATA2_TXN": "O",
+      "QSGMII_TXN_M1": "O"
+    },
+    "Y1": {
+      "GPIO4_A5": "B",
+      "CIF_D15": "I",
+      "EBC_SDDO15": "O",
+      "GMAC1_TXD1_M1": "O",
+      "UART9_RX_M2": "I",
+      "I2S2_LRCK_RX_M1": "B"
+    },
+    "Y2": {
+      "GPIO4_A4": "B",
+      "CIF_D14": "I",
+      "EBC_SDDO14": "O",
+      "GMAC1_TXD0_M1": "O",
+      "UART9_TX_M2": "O",
+      "I2S2_LRCK_TX_M1": "B"
+    },
+    "Y3": {
+      "GPIO4_A3": "B",
+      "CIF_D13": "I",
+      "EBC_SDDO13": "O",
+      "GMAC1_RXCLK_M1": "I",
+      "UART7_RX_M2": "I",
+      "PDM_SDI3_M1": "I"
+    },
+    "Y4": {
+      "GPIO4_A2": "B",
+      "CIF_D12": "I",
+      "EBC_SDDO12": "O",
+      "GMAC1_RXD3_M1": "I",
+      "UART7_TX_M2": "O",
+      "PDM_SDI2_M1": "I"
+    },
+    "Y5": {
+      "GPIO3_D7": "B",
+      "CIF_D9": "I",
+      "EBC_SDDO9": "O",
+      "GMAC1_TXD3_M1": "O",
+      "UART1_RX_M1": "I",
+      "PDM_SDI0_M1": "I"
+    },
+    "Y6": {
+      "GPIO3_D6": "B",
+      "CIF_D8": "I",
+      "EBC_SDDO8": "O",
+      "GMAC1_TXD2_M1": "O",
+      "UART1_TX_M1": "O",
+      "PDM_CLK0_M1": "O"
+    },
+    "Y7": {
+      "GPIO3_D2": "B",
+      "CIF_D4": "I",
+      "EBC_SDDO4": "O",
+      "SDMMC2_CMD_M0": "B",
+      "I2S1_SDI0_M1": "I",
+      "VOP_BT656_D4_M1": "O"
+    },
+    "Y22": {
+      "GPIO0_A4": "B",
+      "SDMMC0_DET": "I",
+      "SATA_CP_DET": "I",
+      "PCIE30X1_CLKREQn_M0": "B"
+    },
+    "Y25": {
+      "PCIE30_REFCLKP_IN": "I"
+    },
+    "Y27": {
+      "PCIE20_RXP": "I",
+      "SATA2_RXP": "I",
+      "QSGMII_RXP_M1": "I"
+    },
+    "Y28": {
+      "PCIE20_RXN": "I",
+      "SATA2_RXN": "I",
+      "QSGMII_RXN_M1": "I"
+    },
+    "AA1": {
+      "GPIO3_D4": "B",
+      "CIF_D6": "I",
+      "EBC_SDDO6": "O",
+      "SDMMC2_DET_M0": "I",
+      "I2S1_SDI2_M1": "I",
+      "VOP_BT656_D6_M1": "O"
+    },
+    "AA2": {
+      "GPIO4_A1": "B",
+      "CIF_D11": "I",
+      "EBC_SDDO11": "O",
+      "GMAC1_RXD2_M1": "I",
+      "PDM_SDI1_M1": "I"
+    },
+    "AA3": {
+      "GPIO4_A0": "B",
+      "CIF_D10": "I",
+      "EBC_SDDO10": "O",
+      "GMAC1_TXCLK_M1": "O",
+      "PDM_CLK1_M1": "O"
+    },
+    "AA5": {
+      "GPIO3_D5": "B",
+      "CIF_D7": "I",
+      "EBC_SDDO7": "O",
+      "SDMMC2_PWREN_M0": "O",
+      "I2S1_SDI3_M1": "I",
+      "VOP_BT656_D7_M1": "O"
+    },
+    "AA6": {
+      "GPIO3_C7": "B",
+      "CIF_D1": "I",
+      "EBC_SDDO1": "O",
+      "SDMMC2_D1_M0": "B",
+      "I2S1_SCLK_TX_M1": "B",
+      "VOP_BT656_D1_M1": "O"
+    },
+    "AA7": {
+      "GPIO3_C2": "B",
+      "LCDC_VSYNC": "O",
+      "VOP_BT1120_D14": "O",
+      "SPI1_MISO_M1": "B",
+      "UART5_TX_M1": "O",
+      "I2S1_SDO3_M2": "O"
+    },
+    "AA11": {
+      "GPIO4_C3": "B",
+      "PWM15_IR_M1": "B",
+      "SPI3_MOSI_M1": "B",
+      "CAN1_TX_M1": "O",
+      "PCIE30X2_WAKEn_M2": "B",
+      "I2S3_SCLK_M1": "B"
+    },
+    "AA20": {
+      "GPIO0_B6": "B",
+      "I2C2_SDA_M0": "B",
+      "SPI0_MOSI_M0": "B",
+      "PCIE20_PERSTn_M0": "B",
+      "PWM2_M1": "B"
+    },
+    "AA22": {
+      "GPIO0_A3": "B"
+    },
+    "AA25": {
+      "PCIE30_REFCLKN_IN": "I"
+    },
+    "AA27": {
+      "PCIE30_TX0N": "O"
+    },
+    "AA28": {
+      "PCIE30_TX0P": "O"
+    },
+    "AB1": {
+      "GPIO3_D1": "B",
+      "CIF_D3": "I",
+      "EBC_SDDO3": "O",
+      "SDMMC2_D3_M0": "B",
+      "I2S1_SDO0_M1": "O",
+      "VOP_BT656_D3_M1": "O"
+    },
+    "AB5": {
+      "GPIO3_D0": "B",
+      "CIF_D2": "I",
+      "EBC_SDDO2": "O",
+      "SDMMC2_D2_M0": "B",
+      "I2S1_LRCK_TX_M1": "B",
+      "VOP_BT656_D2_M1": "O"
+    },
+    "AB8": {
+      "GPIO3_A1": "B",
+      "LCDC_D8": "O",
+      "VOP_BT1120_D0": "O",
+      "SPI1_CS0_M1": "B",
+      "PCIE30X1_PERSTn_M1": "B",
+      "SDMMC2_D0_M1": "B"
+    },
+    "AB18": {
+      "HDMI_TX_HPDIN": "I"
+    },
+    "AB20": {
+      "GPIO0_B4": "B",
+      "I2C1_SDA": "B",
+      "CAN0_RX_M0": "I",
+      "PCIE20_BUTTONRSTn": "B",
+      "MCU_JTAG_TCK": "I"
+    },
+    "AB21": {
+      "GPIO0_B2": "B",
+      "I2C0_SDA": "B"
+    },
+    "AB23": {
+      "GPIO0_D4": "B"
+    },
+    "AB24": {
+      "TVSS": "I"
+    },
+    "AB27": {
+      "PCIE30_TX1N": "O"
+    },
+    "AB28": {
+      "PCIE30_TX1P": "O"
+    },
+    "AC1": {
+      "GPIO3_D3": "B",
+      "CIF_D5": "I",
+      "EBC_SDDO5": "O",
+      "SDMMC2_CLK_M0": "O",
+      "I2S1_SDI1_M1": "I",
+      "VOP_BT656_D5_M1": "O"
+    },
+    "AC2": {
+      "GPIO3_C5": "B",
+      "PWM15_IR_M0": "B",
+      "SPDIF_TX_M1": "O",
+      "GMAC1_MDIO_M0": "B",
+      "UART7_RX_M1": "I",
+      "I2S1_LRCK_RX_M2": "B"
+    },
+    "AC3": {
+      "GPIO3_C4": "B",
+      "PWM14_M0": "B",
+      "VOP_PWM_M1": "O",
+      "GMAC1_MDC_M0": "O",
+      "UART7_TX_M1": "O",
+      "PDM_CLK1_M2": "O"
+    },
+    "AC4": {
+      "GPIO3_C3": "B",
+      "LCDC_DEN": "O",
+      "VOP_BT1120_D15": "O",
+      "SPI1_CLK_M1": "B",
+      "UART5_RX_M1": "I",
+      "I2S1_SCLK_RX_M2": "B"
+    },
+    "AC5": {
+      "GPIO3_C6": "B",
+      "CIF_D0": "I",
+      "EBC_SDDO0": "O",
+      "SDMMC2_D0_M0": "B",
+      "I2S1_MCLK_M1": "B",
+      "VOP_BT656_D0_M1": "O"
+    },
+    "AC7": {
+      "GPIO2_D3": "B",
+      "LCDC_D3": "O",
+      "VOP_BT656_D3_M0": "O",
+      "SPI0_CLK_M1": "B",
+      "PCIE30X1_WAKEn_M1": "B",
+      "I2S1_SDI0_M2": "I"
+    },
+    "AC8": {
+      "GPIO2_D2": "B",
+      "LCDC_D2": "O",
+      "VOP_BT656_D2_M0": "O",
+      "SPI0_CS0_M1": "B",
+      "PCIE30X1_CLKREQn_M1": "B",
+      "I2S1_LRCK_TX_M2": "B"
+    },
+    "AC14": {
+      "MIPI_DSI_TX1_D2N": "O"
+    },
+    "AC17": {
+      "MIPI_DSI_TX1_D1N": "O"
+    },
+    "AC20": {
+      "GPIO0_D0": "B",
+      "UART2_RX_M0": "I"
+    },
+    "AC21": {
+      "GPIO0_C5": "B",
+      "PWM6": "B",
+      "SPI0_MISO_M0": "B",
+      "PCIE30X2_WAKEn_M0": "B"
+    },
+    "AC22": {
+      "GPIO0_B5": "B",
+      "I2C2_SCL_M0": "B",
+      "SPI0_CLK_M0": "B",
+      "PCIE20_WAKEn_M0": "B",
+      "PWM1_M1": "B"
+    },
+    "AC24": {
+      "GPIO0_D6": "B"
+    },
+    "AC27": {
+      "PCIE30_RX0N": "I"
+    },
+    "AC28": {
+      "PCIE30_RX0P": "I"
+    },
+    "AD1": {
+      "GPIO3_C1": "B",
+      "LCDC_HSYNC": "O",
+      "VOP_BT1120_D13": "O",
+      "SPI1_MOSI_M1": "B",
+      "PCIE20_PERSTn_M1": "B",
+      "I2S1_SDO2_M2": "O"
+    },
+    "AD2": {
+      "GPIO3_C0": "B",
+      "LCDC_D23": "O",
+      "PWM13_M0": "B",
+      "GMAC1_MCLKINOUT_M0": "B",
+      "UART3_RX_M1": "I",
+      "PDM_SDI3_M2": "I"
+    },
+    "AD4": {
+      "GPIO3_B7": "B",
+      "LCDC_D22": "O",
+      "PWM12_M0": "B",
+      "GMAC1_TXEN_M0": "O",
+      "UART3_TX_M1": "O",
+      "PDM_SDI2_M2": "I"
+    },
+    "AD6": {
+      "GPIO2_D6": "B",
+      "LCDC_D6": "O",
+      "VOP_BT656_D6_M0": "O",
+      "SPI2_MOSI_M1": "B",
+      "PCIE30X2_PERSTn_M1": "B",
+      "I2S1_SDI3_M2": "I"
+    },
+    "AD7": {
+      "GPIO2_D1": "B",
+      "LCDC_D1": "O",
+      "VOP_BT656_D1_M0": "O",
+      "SPI0_MOSI_M1": "B",
+      "PCIE20_WAKEn_M1": "B",
+      "I2S1_SCLK_TX_M2": "B"
+    },
+    "AD8": {
+      "GPIO4_C5": "B",
+      "PWM12_M1": "B",
+      "SPI3_MISO_M1": "B",
+      "SATA1_ACT_LED": "O",
+      "UART9_TX_M1": "O",
+      "I2S3_SDO_M1": "O"
+    },
+    "AD9": {
+      "MIPI_CSI_RX_D3P": "I"
+    },
+    "AD11": {
+      "MIPI_CSI_RX_D2N": "I"
+    },
+    "AD12": {
+      "MIPI_DSI_TX1_D3P": "O"
+    },
+    "AD14": {
+      "MIPI_DSI_TX1_D2P": "O"
+    },
+    "AD15": {
+      "MIPI_DSI_TX1_CLKP": "O"
+    },
+    "AD17": {
+      "MIPI_DSI_TX1_D1P": "O"
+    },
+    "AD18": {
+      "MIPI_DSI_TX1_D0P": "O"
+    },
+    "AD20": {
+      "GPIO0_C6": "B",
+      "PWM7_IR": "B",
+      "SPI0_CS0_M0": "B",
+      "PCIE30X2_PERSTn_M0": "B"
+    },
+    "AD21": {
+      "GPIO0_C4": "B",
+      "PWM5": "B",
+      "SPI0_CS1_M0": "B",
+      "UART0_RTSn": "O"
+    },
+    "AD22": {
+      "GPIO0_C0": "B",
+      "PWM1_M0": "B",
+      "GPUAVS": "O",
+      "UART0_RX": "I"
+    },
+    "AD23": {
+      "GPIO0_B0": "B",
+      "CLK32K_IN": "I",
+      "CLK32K_OUT0": "O",
+      "PCIE30X2_BUTTONRSTn": "B"
+    },
+    "AD25": {
+      "GPIO0_D5": "B"
+    },
+    "AD27": {
+      "PCIE30_RX1N": "I"
+    },
+    "AD28": {
+      "PCIE30_RX1P": "I"
+    },
+    "AE1": {
+      "GPIO3_B4": "B",
+      "LCDC_D19": "O",
+      "VOP_BT1120_D10": "O",
+      "GMAC1_RXER_M0": "I",
+      "I2C5_SDA_M0": "B",
+      "PDM_SDI1_M2": "I"
+    },
+    "AE2": {
+      "GPIO3_B5": "B",
+      "LCDC_D20": "O",
+      "VOP_BT1120_D11": "O",
+      "GMAC1_TXD0_M0": "O",
+      "I2C3_SCL_M1": "B",
+      "PWM10_M0": "B"
+    },
+    "AE3": {
+      "GPIO3_B6": "B",
+      "LCDC_D21": "O",
+      "VOP_BT1120_D12": "O",
+      "GMAC1_TXD1_M0": "O",
+      "I2C3_SDA_M1": "B",
+      "PWM11_IR_M0": "B"
+    },
+    "AE5": {
+      "GPIO3_A2": "B",
+      "LCDC_D9": "O",
+      "VOP_BT1120_D1": "O",
+      "GMAC1_TXD2_M0": "O",
+      "I2S3_MCLK_M0": "B",
+      "SDMMC2_D1_M1": "B"
+    },
+    "AE8": {
+      "GPIO4_C6": "B",
+      "PWM13_M1": "B",
+      "SPI3_CS0_M1": "B",
+      "SATA0_ACT_LED": "O",
+      "UART9_RX_M1": "I",
+      "I2S3_SDI_M1": "I"
+    },
+    "AE9": {
+      "MIPI_CSI_RX_D3N": "I"
+    },
+    "AE11": {
+      "MIPI_CSI_RX_D2P": "I"
+    },
+    "AE12": {
+      "MIPI_DSI_TX1_D3N": "O"
+    },
+    "AE15": {
+      "MIPI_DSI_TX1_CLKN": "O"
+    },
+    "AE18": {
+      "MIPI_DSI_TX1_D0N": "O"
+    },
+    "AE23": {
+      "GPIO0_C3": "B",
+      "PWM4": "B",
+      "VOP_PWM_M0": "O",
+      "PCIE30X1_PERSTn_M0": "B",
+      "MCU_JTAG_TRSTn": "I"
+    },
+    "AE24": {
+      "GPIO0_A6": "B",
+      "GPU_PWREN": "O",
+      "SATA_CP_POD": "O",
+      "PCIE30X2_CLKREQn_M0": "B"
+    },
+    "AE26": {
+      "GPIO0_D3": "B"
+    },
+    "AF1": {
+      "GPIO3_B3": "B",
+      "LCDC_D18": "O",
+      "VOP_BT1120_D9": "O",
+      "GMAC1_RXDV_CRS_M0": "I",
+      "I2C5_SCL_M0": "B",
+      "PDM_SDI0_M2": "I"
+    },
+    "AF2": {
+      "GPIO3_B2": "B",
+      "LCDC_D17": "O",
+      "VOP_BT1120_D8": "O",
+      "GMAC1_RXD1_M0": "I",
+      "UART4_TX_M1": "O",
+      "PWM9_M0": "B"
+    },
+    "AF4": {
+      "GPIO3_A4": "B",
+      "LCDC_D11": "O",
+      "VOP_BT1120_D3": "O",
+      "GMAC1_RXD2_M0": "I",
+      "I2S3_LRCK_M0": "B",
+      "SDMMC2_D3_M1": "B"
+    },
+    "AF5": {
+      "GPIO2_D4": "B",
+      "LCDC_D4": "O",
+      "VOP_BT656_D4_M0": "O",
+      "SPI2_CS1_M1": "B",
+      "PCIE30X2_CLKREQn_M1": "B",
+      "I2S1_SDI1_M2": "I"
+    },
+    "AF6": {
+      "GPIO2_D5": "B",
+      "LCDC_D5": "O",
+      "VOP_BT656_D5_M0": "O",
+      "SPI2_CS0_M1": "B",
+      "PCIE30X2_WAKEn_M1": "B",
+      "I2S1_SDI2_M2": "I"
+    },
+    "AF8": {
+      "GPIO4_C2": "B",
+      "PWM14_M1": "B",
+      "SPI3_CLK_M1": "B",
+      "CAN1_RX_M1": "I",
+      "PCIE30X2_CLKREQn_M2": "B",
+      "I2S3_MCLK_M1": "B"
+    },
+    "AF23": {
+      "GPIO0_C1": "B",
+      "PWM2_M0": "B",
+      "NPUAVS": "O",
+      "UART0_TX": "O",
+      "MCU_JTAG_TDI": "I"
+    },
+    "AF24": {
+      "GPIO0_B1": "B",
+      "I2C0_SCL": "B"
+    },
+    "AF25": {
+      "GPIO0_A5": "B",
+      "SDMMC0_PWREN": "O",
+      "SATA_MP_SWITCH": "I",
+      "PCIE20_CLKREQn_M0": "B"
+    },
+    "AF27": {
+      "XOUT24M": "O"
+    },
+    "AF28": {
+      "XIN24M": "I"
+    },
+    "AG1": {
+      "GPIO3_B1": "B",
+      "LCDC_D16": "O",
+      "VOP_BT1120_D7": "O",
+      "GMAC1_RXD0_M0": "I",
+      "UART4_RX_M1": "I",
+      "PWM8_M0": "B"
+    },
+    "AG2": {
+      "GPIO3_B0": "B",
+      "LCDC_D15": "O",
+      "VOP_BT1120_D6": "O",
+      "ETH1_REFCLKO_25M_M0": "O",
+      "SDMMC2_PWREN_M1": "O"
+    },
+    "AG3": {
+      "GPIO3_A6": "B",
+      "LCDC_D13": "O",
+      "VOP_BT1120_CLK": "O",
+      "GMAC1_TXCLK_M0": "O",
+      "I2S3_SDI_M0": "I",
+      "SDMMC2_CLK_M1": "O"
+    },
+    "AG4": {
+      "GPIO3_A3": "B",
+      "LCDC_D10": "O",
+      "VOP_BT1120_D2": "O",
+      "GMAC1_TXD3_M0": "O",
+      "I2S3_SCLK_M0": "B",
+      "SDMMC2_D2_M1": "B"
+    },
+    "AG6": {
+      "GPIO2_D0": "B",
+      "LCDC_D0": "O",
+      "VOP_BT656_D0_M0": "O",
+      "SPI0_MISO_M1": "B",
+      "PCIE20_CLKREQn_M1": "B",
+      "I2S1_MCLK_M2": "B"
+    },
+    "AG7": {
+      "GPIO4_D0": "B",
+      "HDMITX_SDA": "B",
+      "I2C5_SDA_M1": "B"
+    },
+    "AG8": {
+      "GPIO4_C7": "B",
+      "HDMITX_SCL": "O",
+      "I2C5_SCL_M1": "B"
+    },
+    "AG9": {
+      "MIPI_CSI_RX_CLK1P": "I"
+    },
+    "AG10": {
+      "MIPI_CSI_RX_CLK0P": "I"
+    },
+    "AG11": {
+      "MIPI_CSI_RX_D1P": "I"
+    },
+    "AG12": {
+      "MIPI_CSI_RX_D0P": "I"
+    },
+    "AG13": {
+      "MIPI_DSI_TX0_D3N": "O",
+      "LVDS_TX0_D3N": "O"
+    },
+    "AG14": {
+      "MIPI_DSI_TX0_D2N": "O",
+      "LVDS_TX0_D2N": "O"
+    },
+    "AG15": {
+      "MIPI_DSI_TX0_CLKN": "O",
+      "LVDS_TX0_CLKN": "O"
+    },
+    "AG16": {
+      "MIPI_DSI_TX0_D1N": "O",
+      "LVDS_TX0_D1N": "O"
+    },
+    "AG17": {
+      "MIPI_DSI_TX0_D0N": "O",
+      "LVDS_TX0_D0N": "O"
+    },
+    "AG19": {
+      "HDMI_TX_CLKN": "O"
+    },
+    "AG20": {
+      "HDMI_TX_D0P": "O"
+    },
+    "AG21": {
+      "HDMI_TX_D1P": "O"
+    },
+    "AG22": {
+      "HDMI_TX_D2P": "O"
+    },
+    "AG23": {
+      "GPIO0_C2": "B",
+      "PWM3_IR": "B",
+      "EDP_HPDIN_M1": "I",
+      "PCIE30X1_WAKEn_M0": "B",
+      "MCU_JTAG_TMS": "I"
+    },
+    "AG24": {
+      "GPIO0_B3": "B",
+      "I2C1_SCL": "B",
+      "CAN0_TX_M0": "O",
+      "PCIE30X1_BUTTONRSTn": "B",
+      "MCU_JTAG_TDO": "O"
+    },
+    "AG25": {
+      "GPIO0_A7": "B",
+      "FLASH_VOL_SEL": "I"
+    },
+    "AG26": {
+      "GPIO0_A1": "B",
+      "TSADC_SHUT_M0": "O",
+      "TSADC_SHUT_ORG": "O"
+    },
+    "AG27": {
+      "GPIO0_A0": "B",
+      "REFCLK_OUT": "O"
+    },
+    "AG28": {
+      "GPIO0_A2": "B",
+      "PMIC_SLEEP": "O",
+      "TSADC_SHUT_M1": "O"
+    },
+    "AH2": {
+      "GPIO3_A7": "B",
+      "LCDC_D14": "O",
+      "VOP_BT1120_D5": "O",
+      "GMAC1_RXCLK_M0": "I",
+      "SDMMC2_DET_M1": "I"
+    },
+    "AH3": {
+      "GPIO3_A5": "B",
+      "LCDC_D12": "O",
+      "VOP_BT1120_D4": "O",
+      "GMAC1_RXD3_M0": "I",
+      "I2S3_SDO_M0": "O",
+      "SDMMC2_CMD_M1": "B"
+    },
+    "AH4": {
+      "GPIO3_A0": "B",
+      "LCDC_CLK": "O",
+      "VOP_BT656_CLK_M0": "O",
+      "SPI2_CLK_M1": "B",
+      "UART8_RX_M1": "I",
+      "I2S1_SDO1_M2": "O"
+    },
+    "AH5": {
+      "GPIO2_D7": "B",
+      "LCDC_D7": "O",
+      "VOP_BT656_D7_M0": "O",
+      "SPI2_MISO_M1": "B",
+      "UART8_TX_M1": "O",
+      "I2S1_SDO0_M2": "O"
+    },
+    "AH6": {
+      "GPIO4_D1": "B",
+      "HDMITX_CEC_M0": "B",
+      "SPI3_CS1_M1": "B"
+    },
+    "AH7": {
+      "GPIO4_C4": "B",
+      "EDP_HPDIN_M0": "I",
+      "SPDIF_TX_M2": "O",
+      "SATA2_ACT_LED": "O",
+      "PCIE30X2_PERSTn_M2": "B",
+      "I2S3_LRCK_M1": "B"
+    },
+    "AH9": {
+      "MIPI_CSI_RX_CLK1N": "I"
+    },
+    "AH10": {
+      "MIPI_CSI_RX_CLK0N": "I"
+    },
+    "AH11": {
+      "MIPI_CSI_RX_D1N": "I"
+    },
+    "AH12": {
+      "MIPI_CSI_RX_D0N": "I"
+    },
+    "AH13": {
+      "MIPI_DSI_TX0_D3P": "O",
+      "LVDS_TX0_D3P": "O"
+    },
+    "AH14": {
+      "MIPI_DSI_TX0_D2P": "O",
+      "LVDS_TX0_D2P": "O"
+    },
+    "AH15": {
+      "MIPI_DSI_TX0_CLKP": "O",
+      "LVDS_TX0_CLKP": "O"
+    },
+    "AH16": {
+      "MIPI_DSI_TX0_D1P": "O",
+      "LVDS_TX0_D1P": "O"
+    },
+    "AH17": {
+      "MIPI_DSI_TX0_D0P": "O",
+      "LVDS_TX0_D0P": "O"
+    },
+    "AH19": {
+      "HDMI_TX_CLKP": "O"
+    },
+    "AH20": {
+      "HDMI_TX_D0N": "O"
+    },
+    "AH21": {
+      "HDMI_TX_D1N": "O"
+    },
+    "AH22": {
+      "HDMI_TX_D2N": "O"
+    },
+    "AH24": {
+      "GPIO0_D1": "B",
+      "UART2_TX_M0": "O"
+    },
+    "AH25": {
+      "GPIO0_C7": "B",
+      "HDMITX_CEC_M1": "B",
+      "PWM0_M1": "B",
+      "UART0_CTSn": "I"
+    },
+    "AH26": {
+      "GPIO0_B7": "B",
+      "PWM0_M0": "B",
+      "CPUAVS": "O"
+    },
+    "AH27": {
+      "nPOR_u": "I"
+    }
+  }
+}

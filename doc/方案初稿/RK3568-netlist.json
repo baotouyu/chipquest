@@ -1,0 +1,51 @@
+{
+  "ref": "U1",
+  "refs": [
+    {"id":"pinout","label":"04.Ball Map / 05.PinOut List"},
+    {"id":"guide","page":44,"label":"表 2-9"}
+  ],
+  "voltages": [
+    {"v":0, "names":["GND","VSS","DGND","AGND","0V"]},
+    {"v":1.1, "names":["VCC_1V1","1V1","1.1V","+1V1"]},
+    {"v":1.8, "names":["VCC_1V8","VCCA_1V8","VCCA1V8_PMU","VCC1V8","VCC_1V8_PMU","1V8","1.8V","+1.8V","+1V8"]},
+    {"v":3.3, "names":["VCC_3V3","VCC3V3","VCC3V3_PMU","VCC3V3_PMUIO","VCC3V3_SYS","3V3","3.3V","+3.3V","+3V3"]},
+    {"v":5, "names":["VCC5V0","VCC5V0_SYS","VCC_5V0","VCC5V0_USB","5V","5V0","+5V","+5V0"]}
+  ],
+  "additionalSupplies":{"VCCIO5":["V11"],"VCCIO6":["U9"]},
+  "rules":[
+    {
+      "kind":"strap","group":"启动","pin":"AG25","name":"FLASH_VOL_SEL","supply":"H18",
+      "levels":{"1.8":3.3,"3.3":0},
+      "note":"H18 供 1.8 V 时拉高，供 3.3 V 时拉低。AG25 属于 3.3 V 的 PMUIO1。上电前实测稳定性。",
+      "refs":[{"id":"guide","page":23},{"id":"guide","page":44},{"id":"pinout","label":"第 370 行"}]
+    },
+    {
+      "kind":"pull","group":"启动","pin":"B27","name":"SARADC_VIN0","target":"VCCA_1V8","ohms":10000,
+      "note":"即使不装 RECOVERY 键也要保留 10 kΩ 到 VCCA_1V8。核对阻值、实装和上电波形。",
+      "refs":[{"id":"guide","page":72}]
+    },
+    {
+      "kind":"range","group":"接口","pin":"M24","name":"USB3_OTG0_VBUSDET","min":2.7,"max":3.3,
+      "note":"设备模式须检测 VBUS。核对检测分压、热插拔与隔离，插入时高电平应为 2.7～3.3 V。",
+      "refs":[{"id":"guide","page":74},{"id":"guide","page":76}]
+    },
+    {
+      "kind":"manual","group":"启动","pin":"Y22","name":"SDMMC0_DET",
+      "note":"上电前须稳定。实测卡座有卡时为低电平，无卡且进入 JTAG 时为高电平。",
+      "refs":[{"id":"guide","page":24}]
+    },
+    {
+      "kind":"manual","group":"启动","pin":"AH27","name":"nPOR",
+      "note":"核对低有效复位电路。实测末路电源稳定到释放复位的间隔至少为 10 ms。",
+      "refs":[{"id":"guide","page":21},{"id":"guide","page":47}]
+    }
+  ],
+  "sample":[
+    ["U1","H18","VCC_1V8"],["U1","Y21","VCCA_1V8"],["U1","Y20","VCC3V3_PMU"],
+    ["U1","W19","VCC3V3_PMU"],["U1","AG25","FLASH_VOL_SEL"],["R11","1","FLASH_VOL_SEL","10k"],
+    ["R11","2","GND","10k"],["U1","B27","SARADC_VIN0"],["R15","1","SARADC_VIN0","10k"],
+    ["R15","2","VCCA_1V8","10k"],["U1","Y22","SDMMC0_DET_L"],["U1","M24","VCC_5V0"],
+    ["U1","AC20","UART2_RX_M0"],["U1","AH24","UART2_RX_M0"],["U1","J24","SDMMC0_D1"]
+  ],
+  "sampleNote":"示例故意将 AG25 经 R11 下拉、M24 接 5 V、UART2 收发共网。只列出部分球位，缺记录属预期。"
+}

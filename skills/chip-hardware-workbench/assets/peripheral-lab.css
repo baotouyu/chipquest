@@ -1,0 +1,66 @@
+.per-book{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:start;gap:16px;margin:12px 0 24px;line-height:1.65}
+.per-book .panel{padding:16px;min-width:0;overflow-wrap:anywhere}
+.per-book h2,.per-book h3,.per-book p{margin:0}
+.per-book h2{font-size:20px;line-height:1.4}
+.per-book h3{font-size:15px}
+.per-book small,.per-book .per-mute,.per-index [role=status]{font-size:12px;color:var(--muted)}
+.per-book button{font-weight:650;border:1.5px solid #685d83;border-radius:6px;color:#433568;background:#fffaf0;box-shadow:0 2px #aba2bd;font-size:13px;padding:5px 9px;min-height:30px}
+.per-book button:hover{background:#fff0bf}
+.per-book button[aria-pressed=true]{color:var(--ink);background:#ffdb89;border-color:var(--ink);box-shadow:0 2px var(--ink)}
+.per-book input,.per-book select{font-size:14px;border:1.5px solid #8c80ab;border-radius:6px;background:white;min-width:0;min-height:36px;padding:7px}
+.per-index{position:sticky;top:10px}
+.per-index h2{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:17px}
+.per-index input{width:100%}
+.per-filters,.per-links,.per-tools,.per-source{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.per-filters{gap:5px}
+.per-filters button{padding:4px 5px;flex:auto}
+.per-index [role=status]{margin:12px 0 5px}
+.per-index nav{display:grid;gap:7px;max-height:min(60vh,660px);overflow:auto;align-content:start;padding:4px 6px 6px 3px}
+.per-index nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;padding:7px 9px;box-shadow:0 2px #e2dbea;border:1px solid #d5cde2;background:#faf8ff}
+.per-index nav button:hover{background:#eee9ff}
+.per-index nav small{font-size:11px;font-weight:500;flex-shrink:0}
+.per-article{scroll-margin-top:16px}
+.per-head{display:flex;gap:12px;align-items:center}
+.per-head button{margin-left:auto;flex-shrink:0}
+.per-pixel{width:52px;height:52px;display:grid;place-items:center;flex-shrink:0;background:#ebe6ff;border:var(--border);box-shadow:0 3px var(--ink);border-radius:8px}
+.per-pixel canvas{width:40px;height:40px;image-rendering:pixelated}
+.per-article .per-live{margin-top:14px;font-size:13px;color:#216853}
+.per-article .per-brief{font-size:14px;background:#f4f1ff;border-left:4px solid #8c73cf;border-radius:5px;margin:14px 0;padding:11px 14px}
+.per-brief b{display:inline-block;color:var(--accent);margin-right:12px}
+.per-brief p+p{margin-top:4px}
+.per-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.per-notes section{--tint:#fcba79;border:1px solid var(--line);background:white;border-radius:8px;padding:12px 14px;font-size:14px}
+.per-notes section:nth-child(2){--tint:#ee92ad}
+.per-notes section:nth-child(3){--tint:#7bd7b5}
+.per-notes section:nth-child(4){--tint:#9bbcf6}
+.per-notes h3:before{content:"";display:inline-block;border:1.5px solid var(--ink);box-shadow:0 1px var(--ink);background:var(--tint);width:9px;height:9px;margin-right:7px}
+.per-notes p{margin-top:4px;color:#45415b}
+.per-book .per-mute{margin-top:10px}
+.per-source{font-size:12px;gap:6px 12px}
+.per-source a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.per-signals{margin-top:15px;border-top:2px dashed var(--line);padding-top:14px}
+.per-tools{margin:14px 0 8px}
+.per-tools input{flex:1 1 150px}
+.per-tools output{font-size:13px;min-width:48px;text-align:right}
+.per-gridbox{overflow:auto;max-height:420px;border:1px solid #d9d3e4;border-radius:7px}
+.per-gridbox table{width:100%;min-width:630px;table-layout:auto;background:#fff;border-collapse:separate;border-spacing:0;font-size:13px}
+.per-gridbox table :is(th,td){text-align:left;padding:7px 9px;white-space:nowrap;width:auto}
+.per-gridbox th{position:sticky;top:0;background:#e9e3fc;z-index:1}
+.per-gridbox tr:nth-child(even){background:#faf8ff}
+.per-gridbox tr:hover{background:#fff3ce}
+.per-gridbox [hidden]{display:none}
+.per-gridbox strong{color:#256354}
+.per-gridbox button{min-height:24px;padding:2px 5px}
+@media(max-width:860px){
+  .per-book{grid-template-columns:minmax(0,1fr)}
+  .per-index{position:static}
+  .per-index nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));max-height:170px}
+}
+@media(max-width:620px){
+  .per-book .panel{padding:12px}
+  .per-notes{grid-template-columns:minmax(0,1fr)}
+  .per-head h2{font-size:17px}
+  .per-book .per-head{gap:8px}
+  .per-pixel{width:40px;height:40px}
+  .per-pixel canvas{width:32px;height:32px}
+}

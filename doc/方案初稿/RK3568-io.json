@@ -1,0 +1,890 @@
+{
+  "domains": {
+    "PMUIO1": {
+      "ball": "Y20",
+      "allowed": [
+        "3.3"
+      ],
+      "row": 371,
+      "refNet": "VCC3V3_PMUIO",
+      "note": "固定 3.3 V。"
+    },
+    "PMUIO2": {
+      "ball": "W19",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 390,
+      "refNet": "VCC3V3_PMUIO",
+      "note": "核对 PMIC 的 I2C0、调试串口及设备树的电平。"
+    },
+    "VCCIO1": {
+      "ball": "H17",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 405,
+      "refNet": "VCCIO_ACODEC"
+    },
+    "VCCIO2": {
+      "ball": "H18",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 424,
+      "refNet": "VCCIO_FLASH",
+      "note": "AG25 / FLASH_VOL_SEL 硬件选择。1.8 V 拉高，3.3 V 拉低，须与 H18 实供电一致。"
+    },
+    "VCCIO3": {
+      "ball": "L22",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 432,
+      "refNet": "VCCIO_SD"
+    },
+    "VCCIO4": {
+      "ball": "J21",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 454,
+      "refNet": "VCC_1V8"
+    },
+    "VCCIO5": {
+      "ball": "V10",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 486,
+      "refNet": "VCC_3V3"
+    },
+    "VCCIO6": {
+      "ball": "R9",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 517,
+      "refNet": "VCC_1V8"
+    },
+    "VCCIO7": {
+      "ball": "V12",
+      "allowed": [
+        "1.8",
+        "3.3"
+      ],
+      "row": 529,
+      "refNet": "VCC_3V3"
+    },
+    "PMUIO0": {
+      "ball": "Y21",
+      "allowed": ["1.8"],
+      "row": 357,
+      "refNet": "VCCA_1V8",
+      "note": "GPIO0_D3～D6 固定 1.8 V，由 PMUPLL_AVDD_1V8 供电。"
+    }
+  },
+  "balls": {
+    "AE26": {
+      "domain": "PMUIO0",
+      "row": 352,
+      "pull": "down"
+    },
+    "AB23": {
+      "domain": "PMUIO0",
+      "row": 353,
+      "pull": "down"
+    },
+    "AD25": {
+      "domain": "PMUIO0",
+      "row": 354,
+      "pull": "down"
+    },
+    "AC24": {
+      "domain": "PMUIO0",
+      "row": 355,
+      "pull": "down"
+    },
+    "AG27": {
+      "domain": "PMUIO1",
+      "row": 363,
+      "pull": "down"
+    },
+    "AG26": {
+      "domain": "PMUIO1",
+      "row": 364,
+      "pull": "High-z"
+    },
+    "AG28": {
+      "domain": "PMUIO1",
+      "row": 365,
+      "pull": "down"
+    },
+    "AA22": {
+      "domain": "PMUIO1",
+      "row": 366,
+      "pull": "up"
+    },
+    "Y22": {
+      "domain": "PMUIO1",
+      "note": "上电前须稳定。SDMMC0_DET 低选 SD、高选 JTAG，优先留给卡检测。",
+      "refs": [{"id":"guide","page":24,"label":"表 2-3"}],
+      "row": 367,
+      "pull": "up"
+    },
+    "AF25": {
+      "domain": "PMUIO1",
+      "row": 368,
+      "pull": "down"
+    },
+    "AE24": {
+      "domain": "PMUIO1",
+      "row": 369,
+      "pull": "down"
+    },
+    "AG25": {
+      "domain": "PMUIO1",
+      "note": "FLASH_VOL_SEL 必须匹配 VCCIO2。1.8 V 拉高，3.3 V 拉低。上电前须稳定，不建议分给普通 GPIO。",
+      "refs": [{"id":"guide","page":23,"label":"图 2-6"},{"id":"unused","label":"第 370 行"}],
+      "row": 370,
+      "pull": "up"
+    },
+    "AD23": {
+      "domain": "PMUIO2",
+      "row": 372,
+      "pull": "up"
+    },
+    "AF24": {
+      "domain": "PMUIO2",
+      "note": "I2C0_SCL 默认给 PMIC 使用，分配给排针前请复核。",
+      "refs": [{"id":"guide","page":135,"label":"I2C0"}],
+      "row": 373,
+      "pull": "up"
+    },
+    "AB21": {
+      "domain": "PMUIO2",
+      "note": "I2C0_SDA 默认给 PMIC 使用，分配给排针前请复核。",
+      "refs": [{"id":"guide","page":135,"label":"I2C0"}],
+      "row": 374,
+      "pull": "up"
+    },
+    "AG24": {
+      "domain": "PMUIO2",
+      "row": 375,
+      "pull": "up"
+    },
+    "AB20": {
+      "domain": "PMUIO2",
+      "row": 376,
+      "pull": "up"
+    },
+    "AC22": {
+      "domain": "PMUIO2",
+      "row": 377,
+      "pull": "up"
+    },
+    "AA20": {
+      "domain": "PMUIO2",
+      "row": 378,
+      "pull": "up"
+    },
+    "AH26": {
+      "domain": "PMUIO2",
+      "row": 379,
+      "pull": "down"
+    },
+    "AD22": {
+      "domain": "PMUIO2",
+      "row": 380,
+      "pull": "down"
+    },
+    "AF23": {
+      "domain": "PMUIO2",
+      "row": 381,
+      "pull": "down"
+    },
+    "AG23": {
+      "domain": "PMUIO2",
+      "row": 382,
+      "pull": "down"
+    },
+    "AE23": {
+      "domain": "PMUIO2",
+      "row": 383,
+      "pull": "down"
+    },
+    "AD21": {
+      "domain": "PMUIO2",
+      "row": 384,
+      "pull": "down"
+    },
+    "AC21": {
+      "domain": "PMUIO2",
+      "row": 385,
+      "pull": "down"
+    },
+    "AD20": {
+      "domain": "PMUIO2",
+      "row": 386,
+      "pull": "down"
+    },
+    "AH25": {
+      "domain": "PMUIO2",
+      "row": 387,
+      "pull": "down"
+    },
+    "AC20": {
+      "domain": "PMUIO2",
+      "row": 388,
+      "pull": "up"
+    },
+    "AH24": {
+      "domain": "PMUIO2",
+      "row": 389,
+      "pull": "up"
+    },
+    "D18": {
+      "domain": "VCCIO1",
+      "row": 393,
+      "pull": "up"
+    },
+    "E18": {
+      "domain": "VCCIO1",
+      "row": 394,
+      "pull": "up"
+    },
+    "A19": {
+      "domain": "VCCIO1",
+      "row": 395,
+      "pull": "down"
+    },
+    "B19": {
+      "domain": "VCCIO1",
+      "row": 396,
+      "pull": "down"
+    },
+    "F18": {
+      "domain": "VCCIO1",
+      "row": 397,
+      "pull": "down"
+    },
+    "A20": {
+      "domain": "VCCIO1",
+      "row": 398,
+      "pull": "down"
+    },
+    "C20": {
+      "domain": "VCCIO1",
+      "row": 399,
+      "pull": "down"
+    },
+    "B20": {
+      "domain": "VCCIO1",
+      "row": 400,
+      "pull": "down"
+    },
+    "D20": {
+      "domain": "VCCIO1",
+      "row": 401,
+      "pull": "down"
+    },
+    "E20": {
+      "domain": "VCCIO1",
+      "row": 402,
+      "pull": "down"
+    },
+    "A21": {
+      "domain": "VCCIO1",
+      "row": 403,
+      "pull": "down"
+    },
+    "B21": {
+      "domain": "VCCIO1",
+      "row": 404,
+      "pull": "down"
+    },
+    "A24": {
+      "domain": "VCCIO2",
+      "row": 407,
+      "pull": "up"
+    },
+    "C21": {
+      "domain": "VCCIO2",
+      "row": 408,
+      "pull": "up"
+    },
+    "B24": {
+      "domain": "VCCIO2",
+      "row": 409,
+      "pull": "up"
+    },
+    "D21": {
+      "domain": "VCCIO2",
+      "row": 410,
+      "pull": "up"
+    },
+    "A25": {
+      "domain": "VCCIO2",
+      "row": 411,
+      "pull": "up"
+    },
+    "E21": {
+      "domain": "VCCIO2",
+      "row": 412,
+      "pull": "up"
+    },
+    "E22": {
+      "domain": "VCCIO2",
+      "row": 413,
+      "pull": "up"
+    },
+    "B25": {
+      "domain": "VCCIO2",
+      "row": 414,
+      "pull": "up"
+    },
+    "B22": {
+      "domain": "VCCIO2",
+      "row": 415,
+      "pull": "up"
+    },
+    "A23": {
+      "domain": "VCCIO2",
+      "row": 416,
+      "pull": "down"
+    },
+    "A26": {
+      "domain": "VCCIO2",
+      "row": 417,
+      "pull": "down"
+    },
+    "F20": {
+      "domain": "VCCIO2",
+      "row": 418,
+      "pull": "down"
+    },
+    "A22": {
+      "domain": "VCCIO2",
+      "row": 419,
+      "pull": "down"
+    },
+    "C24": {
+      "domain": "VCCIO2",
+      "row": 420,
+      "pull": "up"
+    },
+    "D23": {
+      "domain": "VCCIO2",
+      "row": 421,
+      "pull": "up"
+    },
+    "C23": {
+      "domain": "VCCIO2",
+      "row": 422,
+      "pull": "up"
+    },
+    "A27": {
+      "domain": "VCCIO2",
+      "row": 423,
+      "pull": "up"
+    },
+    "J25": {
+      "domain": "VCCIO3",
+      "row": 426,
+      "pull": "up"
+    },
+    "J24": {
+      "domain": "VCCIO3",
+      "row": 427,
+      "pull": "up"
+    },
+    "H26": {
+      "domain": "VCCIO3",
+      "row": 428,
+      "pull": "up"
+    },
+    "J23": {
+      "domain": "VCCIO3",
+      "row": 429,
+      "pull": "up"
+    },
+    "H27": {
+      "domain": "VCCIO3",
+      "row": 430,
+      "pull": "up"
+    },
+    "H28": {
+      "domain": "VCCIO3",
+      "row": 431,
+      "pull": "down"
+    },
+    "E27": {
+      "domain": "VCCIO4",
+      "row": 434,
+      "pull": "up"
+    },
+    "E28": {
+      "domain": "VCCIO4",
+      "row": 435,
+      "pull": "up"
+    },
+    "B28": {
+      "domain": "VCCIO4",
+      "row": 436,
+      "pull": "up"
+    },
+    "C27": {
+      "domain": "VCCIO4",
+      "row": 437,
+      "pull": "up"
+    },
+    "C28": {
+      "domain": "VCCIO4",
+      "row": 438,
+      "pull": "up"
+    },
+    "D27": {
+      "domain": "VCCIO4",
+      "row": 439,
+      "pull": "down"
+    },
+    "D26": {
+      "domain": "VCCIO4",
+      "row": 440,
+      "pull": "down"
+    },
+    "E25": {
+      "domain": "VCCIO4",
+      "row": 441,
+      "pull": "up"
+    },
+    "F28": {
+      "domain": "VCCIO4",
+      "row": 442,
+      "pull": "up"
+    },
+    "G27": {
+      "domain": "VCCIO4",
+      "row": 443,
+      "pull": "up"
+    },
+    "G28": {
+      "domain": "VCCIO4",
+      "row": 444,
+      "pull": "up"
+    },
+    "F27": {
+      "domain": "VCCIO4",
+      "row": 445,
+      "pull": "up"
+    },
+    "H25": {
+      "domain": "VCCIO4",
+      "row": 446,
+      "pull": "down"
+    },
+    "F24": {
+      "domain": "VCCIO4",
+      "row": 447,
+      "pull": "down"
+    },
+    "G23": {
+      "domain": "VCCIO4",
+      "row": 448,
+      "pull": "down"
+    },
+    "F25": {
+      "domain": "VCCIO4",
+      "row": 449,
+      "pull": "down"
+    },
+    "H24": {
+      "domain": "VCCIO4",
+      "row": 450,
+      "pull": "down"
+    },
+    "H23": {
+      "domain": "VCCIO4",
+      "row": 451,
+      "pull": "down"
+    },
+    "F26": {
+      "domain": "VCCIO4",
+      "row": 452,
+      "pull": "down"
+    },
+    "E26": {
+      "domain": "VCCIO4",
+      "row": 453,
+      "pull": "down"
+    },
+    "AG6": {
+      "domain": "VCCIO5",
+      "row": 456,
+      "pull": "down"
+    },
+    "AD7": {
+      "domain": "VCCIO5",
+      "row": 457,
+      "pull": "down"
+    },
+    "AC8": {
+      "domain": "VCCIO5",
+      "row": 458,
+      "pull": "down"
+    },
+    "AC7": {
+      "domain": "VCCIO5",
+      "row": 459,
+      "pull": "down"
+    },
+    "AF5": {
+      "domain": "VCCIO5",
+      "row": 460,
+      "pull": "down"
+    },
+    "AF6": {
+      "domain": "VCCIO5",
+      "row": 461,
+      "pull": "down"
+    },
+    "AD6": {
+      "domain": "VCCIO5",
+      "row": 462,
+      "pull": "down"
+    },
+    "AH5": {
+      "domain": "VCCIO5",
+      "row": 463,
+      "pull": "down"
+    },
+    "AH4": {
+      "domain": "VCCIO5",
+      "row": 464,
+      "pull": "down"
+    },
+    "AB8": {
+      "domain": "VCCIO5",
+      "row": 465,
+      "pull": "down"
+    },
+    "AE5": {
+      "domain": "VCCIO5",
+      "row": 466,
+      "pull": "down"
+    },
+    "AG4": {
+      "domain": "VCCIO5",
+      "row": 467,
+      "pull": "down"
+    },
+    "AF4": {
+      "domain": "VCCIO5",
+      "row": 468,
+      "pull": "down"
+    },
+    "AH3": {
+      "domain": "VCCIO5",
+      "row": 469,
+      "pull": "down"
+    },
+    "AG3": {
+      "domain": "VCCIO5",
+      "row": 470,
+      "pull": "down"
+    },
+    "AH2": {
+      "domain": "VCCIO5",
+      "row": 471,
+      "pull": "down"
+    },
+    "AG2": {
+      "domain": "VCCIO5",
+      "row": 472,
+      "pull": "down"
+    },
+    "AG1": {
+      "domain": "VCCIO5",
+      "row": 473,
+      "pull": "down"
+    },
+    "AF2": {
+      "domain": "VCCIO5",
+      "row": 474,
+      "pull": "down"
+    },
+    "AF1": {
+      "domain": "VCCIO5",
+      "row": 475,
+      "pull": "down"
+    },
+    "AE1": {
+      "domain": "VCCIO5",
+      "row": 476,
+      "pull": "down"
+    },
+    "AE2": {
+      "domain": "VCCIO5",
+      "row": 477,
+      "pull": "down"
+    },
+    "AE3": {
+      "domain": "VCCIO5",
+      "row": 478,
+      "pull": "down"
+    },
+    "AD4": {
+      "domain": "VCCIO5",
+      "row": 479,
+      "pull": "down"
+    },
+    "AD2": {
+      "domain": "VCCIO5",
+      "row": 480,
+      "pull": "down"
+    },
+    "AD1": {
+      "domain": "VCCIO5",
+      "row": 481,
+      "pull": "down"
+    },
+    "AA7": {
+      "domain": "VCCIO5",
+      "row": 482,
+      "pull": "down"
+    },
+    "AC4": {
+      "domain": "VCCIO5",
+      "row": 483,
+      "pull": "down"
+    },
+    "AC3": {
+      "domain": "VCCIO5",
+      "row": 484,
+      "pull": "down"
+    },
+    "AC2": {
+      "domain": "VCCIO5",
+      "row": 485,
+      "pull": "down"
+    },
+    "AC5": {
+      "domain": "VCCIO6",
+      "row": 489,
+      "pull": "down"
+    },
+    "AA6": {
+      "domain": "VCCIO6",
+      "row": 490,
+      "pull": "down"
+    },
+    "AB5": {
+      "domain": "VCCIO6",
+      "row": 491,
+      "pull": "down"
+    },
+    "AB1": {
+      "domain": "VCCIO6",
+      "row": 492,
+      "pull": "down"
+    },
+    "Y7": {
+      "domain": "VCCIO6",
+      "row": 493,
+      "pull": "down"
+    },
+    "AC1": {
+      "domain": "VCCIO6",
+      "row": 494,
+      "pull": "down"
+    },
+    "AA1": {
+      "domain": "VCCIO6",
+      "row": 495,
+      "pull": "down"
+    },
+    "AA5": {
+      "domain": "VCCIO6",
+      "row": 496,
+      "pull": "down"
+    },
+    "Y6": {
+      "domain": "VCCIO6",
+      "row": 497,
+      "pull": "down"
+    },
+    "Y5": {
+      "domain": "VCCIO6",
+      "row": 498,
+      "pull": "down"
+    },
+    "AA3": {
+      "domain": "VCCIO6",
+      "row": 499,
+      "pull": "down"
+    },
+    "AA2": {
+      "domain": "VCCIO6",
+      "row": 500,
+      "pull": "down"
+    },
+    "Y4": {
+      "domain": "VCCIO6",
+      "row": 501,
+      "pull": "down"
+    },
+    "Y3": {
+      "domain": "VCCIO6",
+      "row": 502,
+      "pull": "down"
+    },
+    "Y2": {
+      "domain": "VCCIO6",
+      "row": 503,
+      "pull": "down"
+    },
+    "Y1": {
+      "domain": "VCCIO6",
+      "row": 504,
+      "pull": "down"
+    },
+    "W2": {
+      "domain": "VCCIO6",
+      "row": 505,
+      "pull": "down"
+    },
+    "W1": {
+      "domain": "VCCIO6",
+      "row": 506,
+      "pull": "down"
+    },
+    "V7": {
+      "domain": "VCCIO6",
+      "row": 507,
+      "pull": "down"
+    },
+    "V2": {
+      "domain": "VCCIO6",
+      "row": 508,
+      "pull": "down"
+    },
+    "V4": {
+      "domain": "VCCIO6",
+      "row": 509,
+      "pull": "down"
+    },
+    "V1": {
+      "domain": "VCCIO6",
+      "row": 510,
+      "pull": "down"
+    },
+    "V6": {
+      "domain": "VCCIO6",
+      "row": 511,
+      "pull": "down"
+    },
+    "V5": {
+      "domain": "VCCIO6",
+      "row": 512,
+      "pull": "down"
+    },
+    "U5": {
+      "domain": "VCCIO6",
+      "row": 513,
+      "pull": "down"
+    },
+    "U4": {
+      "domain": "VCCIO6",
+      "row": 514,
+      "pull": "down"
+    },
+    "U3": {
+      "domain": "VCCIO6",
+      "row": 515,
+      "pull": "down"
+    },
+    "U2": {
+      "domain": "VCCIO6",
+      "row": 516,
+      "pull": "down"
+    },
+    "AF8": {
+      "domain": "VCCIO7",
+      "row": 520,
+      "pull": "down"
+    },
+    "AA11": {
+      "domain": "VCCIO7",
+      "row": 521,
+      "pull": "down"
+    },
+    "AH7": {
+      "domain": "VCCIO7",
+      "row": 522,
+      "pull": "down"
+    },
+    "AD8": {
+      "domain": "VCCIO7",
+      "row": 523,
+      "pull": "down"
+    },
+    "AE8": {
+      "domain": "VCCIO7",
+      "row": 524,
+      "pull": "down"
+    },
+    "AG8": {
+      "domain": "VCCIO7",
+      "row": 525,
+      "pull": "up"
+    },
+    "AG7": {
+      "domain": "VCCIO7",
+      "row": 526,
+      "pull": "up"
+    },
+    "AH6": {
+      "domain": "VCCIO7",
+      "row": 527,
+      "pull": "up"
+    },
+    "AB9": {
+      "domain": "VCCIO7",
+      "row": 528,
+      "pull": "down"
+    }
+  },
+  "refs": [
+    {
+      "id": "guide",
+      "page": 44,
+      "label": "表 2-9 · p.44"
+    },
+    {
+      "id": "guide",
+      "page": 24,
+      "label": "表 2-3 · p.24"
+    },
+    {
+      "id": "pinout",
+      "label": "05.PinOut List · C / D / S 列"
+    },
+    {
+      "id": "datasheet",
+      "page": 33,
+      "label": "表 2-3 · 第 33–36 页"
+    },
+    {
+      "id": "datasheet",
+      "page": 55,
+      "label": "电源工作范围"
+    }
+  ]
+}

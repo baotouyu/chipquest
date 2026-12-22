@@ -1,0 +1,92 @@
+{
+  "title": "40 针扩展排针",
+  "blockTitle": "40 针扩展",
+  "referenceName": "树莓派 4B · J8",
+  "note": "按 J8 对照预留电源和地，27、28 脚为 HAT 识别预留。GPIO 编号和示例功能仅供参考。接入扩展板前须核对本板 IO 电压、上拉、供电方向、总线与引脚复用。",
+  "targetLevel": "3.3",
+  "sources": [
+    {
+      "id": "pi4-j8",
+      "title": "Raspberry Pi 4 Model B Datasheet",
+      "href": "../参考文档/Raspberry%20Pi/RP-008341-DS-1-raspberry-pi-4-datasheet.pdf",
+      "note": "树莓派 4B 官方排针图，J8 的物理位置",
+      "origin": "https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008341-DS-1-raspberry-pi-4-datasheet.pdf"
+    },
+    {
+      "id": "pi4-j8-mux",
+      "title": "Raspberry Pi 4 Case Fan",
+      "href": "../参考文档/Raspberry%20Pi/RP-008254-DS-1-case-fan-product-brief.pdf",
+      "note": "树莓派 4B 官方 40 针功能示例",
+      "origin": "https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008254-DS-1-case-fan-product-brief.pdf"
+    },
+    {
+      "id": "pi4-gpio-io",
+      "title": "Raspberry Pi GPIO",
+      "href": "../参考文档/Raspberry%20Pi/Raspberry-Pi-GPIO.html",
+      "note": "树莓派 40 针 GPIO 章节的中文摘编和官方 AsciiDoc 原文，含在线来源",
+      "origin": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#gpio"
+    }
+  ],
+  "refs": [
+    {
+      "id": "pi4-j8",
+      "page": 10,
+      "label": "图 3 · 印刷页 9"
+    },
+    {
+      "id": "pi4-j8-mux",
+      "page": 4,
+      "label": "40 针排针"
+    },
+    {
+      "id": "pi4-gpio-io",
+      "label": "电平与 ID"
+    },
+    {
+      "id": "pinout",
+      "label": "复用表"
+    }
+  ],
+  "pins": [
+    {"number":1,"reference":"3V3","fixed":"3V3"},
+    {"number":2,"reference":"5V","fixed":"5V"},
+    {"number":3,"reference":"GPIO2","role":"SDA","family":"i2c","match":"SDA"},
+    {"number":4,"reference":"5V","fixed":"5V"},
+    {"number":5,"reference":"GPIO3","role":"SCL","family":"i2c","match":"SCL"},
+    {"number":6,"reference":"GND","fixed":"GND"},
+    {"number":7,"reference":"GPIO4","role":"GPCLK0","family":"analog","match":"CLK"},
+    {"number":8,"reference":"GPIO14","role":"TXD","family":"uart","match":"TX"},
+    {"number":9,"reference":"GND","fixed":"GND"},
+    {"number":10,"reference":"GPIO15","role":"RXD","family":"uart","match":"RX"},
+    {"number":11,"reference":"GPIO17"},
+    {"number":12,"reference":"GPIO18","role":"PCM_CLK","family":"audio","match":"SCLK"},
+    {"number":13,"reference":"GPIO27"},
+    {"number":14,"reference":"GND","fixed":"GND"},
+    {"number":15,"reference":"GPIO22"},
+    {"number":16,"reference":"GPIO23"},
+    {"number":17,"reference":"3V3","fixed":"3V3"},
+    {"number":18,"reference":"GPIO24"},
+    {"number":19,"reference":"GPIO10","role":"MOSI","family":"spi","match":"MOSI"},
+    {"number":20,"reference":"GND","fixed":"GND"},
+    {"number":21,"reference":"GPIO9","role":"MISO","family":"spi","match":"MISO"},
+    {"number":22,"reference":"GPIO25"},
+    {"number":23,"reference":"GPIO11","role":"SCLK","family":"spi","match":"CLK"},
+    {"number":24,"reference":"GPIO8","role":"CE0","family":"spi","match":"CS0"},
+    {"number":25,"reference":"GND","fixed":"GND"},
+    {"number":26,"reference":"GPIO7","role":"CE1","family":"spi","match":"CS1"},
+    {"number":27,"reference":"GPIO0","role":"ID_SD","family":"i2c","match":"SDA","reserved":true},
+    {"number":28,"reference":"GPIO1","role":"ID_SC","family":"i2c","match":"SCL","reserved":true},
+    {"number":29,"reference":"GPIO5"},
+    {"number":30,"reference":"GND","fixed":"GND"},
+    {"number":31,"reference":"GPIO6"},
+    {"number":32,"reference":"GPIO12","role":"PWM0","family":"pwm","match":"PWM"},
+    {"number":33,"reference":"GPIO13","role":"PWM1","family":"pwm","match":"PWM"},
+    {"number":34,"reference":"GND","fixed":"GND"},
+    {"number":35,"reference":"GPIO19","role":"PCM_FS","family":"audio","match":"LRCK"},
+    {"number":36,"reference":"GPIO16"},
+    {"number":37,"reference":"GPIO26"},
+    {"number":38,"reference":"GPIO20","role":"PCM_DIN","family":"audio","match":"SDI"},
+    {"number":39,"reference":"GND","fixed":"GND"},
+    {"number":40,"reference":"GPIO21","role":"PCM_DOUT","family":"audio","match":"SDO"}
+  ]
+}

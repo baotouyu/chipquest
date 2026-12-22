@@ -1,0 +1,17 @@
+{
+  "name": "chipquest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ChipQuest · 芯片设计工坊，离线芯片资料、引脚规划与板级设计工具",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "local": "node scripts/build.mjs --local",
+    "board": "node scripts/build.mjs --board",
+    "test": "node --test",
+    "refresh": "npm run build && npm test && npm run local && npm run board"
+  }
+}

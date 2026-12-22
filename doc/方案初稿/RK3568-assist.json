@@ -1,0 +1,114 @@
+{"sections":[
+  {"id":"ddr","topic":"LPDDR4 ×32","rails":["ddr","pmu18"],"checks":[
+    {"id":"ddr-part","title":"颗粒与初始化","detail":"核对完整料号、容量、位宽、封装及原厂 DDR 支持清单。记录与该颗粒匹配的初始化版本。","refs":["guide/37","aiot/32"]},
+    {"id":"ddr-wiring","title":"通道与拓扑","detail":"单颗 ×32 的 DQ、CA 采用点对点连接。按实选球图逐组核对通道、DQS、片选与 ODT。","refs":["guide/34","aiot/32"]},
+    {"id":"ddr-vddq","title":"PHY 供电","detail":"LPDDR4 的 DDRPHY_VDDQ 和 DDRPHY_VDDQL 均按 1.1 V 核对，检查 BUCK3 的反馈分压和选贴支路。","refs":["guide/35","aiot/22"]},
+    {"id":"ddr-sequence","title":"上电与复位","detail":"对照图 2-33 和颗粒规格，核对各输入电源、复位与时钟到达的先后条件。","refs":["guide/37"]}
+  ]},
+  {"id":"emmc","topic":"板载 eMMC","rails":["sw1","vio"],"checks":[
+    {"id":"emmc-voltage","title":"供电与配置脚","detail":"VCCQ 应匹配 VCCIO2。AG25 的 FLASH_VOL_SEL 在上电前须稳定，H18 供 1.8 V 时拉高，供 3.3 V 时拉低。","refs":["guide/23","guide/38"]},
+    {"id":"emmc-pull","title":"数据与命令上拉","detail":"核对 D0 和 CMD 的外部上拉，指南推荐各用 10 kΩ。其他数据线另查芯片内部上拉。","refs":["guide/38"]},
+    {"id":"emmc-match","title":"时钟与数据选通","detail":"在主控端为 CLK 串 22 Ω，在 eMMC 端为 DS 串 0 Ω，并预留 DS 的 47 kΩ 下拉。","refs":["guide/38","guide/172"]},
+    {"id":"emmc-rescue","title":"应急测试点","detail":"在 D0 或 CLK 线上预留应急测试点，检查与 NAND、FSPI 兼容电路的分支。单装时尽量消除残桩。","refs":["guide/37","guide/174"]}
+  ]},
+  {"id":"sd","topic":"microSD","rails":["sdio","sw2"],"checks":[
+    {"id":"sd-detect","title":"卡检测与 JTAG","detail":"核对 SDMMC0_DET 的开关极性，低选 SD、高选 JTAG。记录 Y22 在插卡和空座上电时的电平。","refs":["guide/24"]},
+    {"id":"sd-supply","title":"卡电源与信号电平","detail":"卡座保持 3.3 V。若兼容 SD 3.0，检查 VCCIO3 默认 3.3 V 和协商后切到 1.8 V 的独立供电。","refs":["guide/68","aiot/35"]},
+    {"id":"sd-match","title":"串联匹配","detail":"D0～D3、CLK 和 CMD 各串 22 Ω，DET 串 100 Ω。按表 2-15 检查内部上下拉。","refs":["guide/69"]},
+    {"id":"sd-esd","title":"卡座保护","detail":"核对 ESD 器件位置。采用 SD 3.0 时，核查器件结电容小于 1 pF。","refs":["guide/68"]}
+  ]},
+  {"id":"wifi","topic":"Wi-Fi / 蓝牙 AP6256","rails":["sys","vio","pmu33"],"matchKeys":["SDMMC1"],"checks":[
+    {"id":"wifi-sdio","title":"SDIO 电平","detail":"若使用 SDMMC1，检查 VCCIO4 与模组 IO 电平，并排查与 GMAC0 的球位冲突。","refs":["guide/69","guide/44"]},
+    {"id":"wifi-wake","title":"使能与唤醒","detail":"核对 REG_ON、双方唤醒及上电默认状态。若待机关闭 VDD_LOGIC，需保持状态的控制线应落在 PMUIO1 或 PMUIO2。","refs":["guide/70","aiot/48"]},
+    {"id":"wifi-serial","title":"蓝牙与时钟","detail":"核对 UART 收发、流控和 PCM 方向。按模组要求检查 32.768 kHz 时钟来源与幅度。","refs":["guide/71","aiot/48"]},
+    {"id":"wifi-rf","title":"天线匹配","detail":"预留 π 型匹配电路，确认天线选择及模组供电峰值是否已纳入预算。","refs":["guide/71","guide/188","aiot/48"]}
+  ]},
+  {"id":"ethernet","topic":"千兆 PHY / RJ45","rails":["sw1","vio"],"checks":[
+    {"id":"ethernet-bank","title":"RGMII 组与电压域","detail":"GMAC0 对应 VCCIO4。若用 GMAC1，整组选 M0 或 M1，分别核对 VCCIO5 或 VCCIO6。","refs":["guide/126","guide/127"]},
+    {"id":"ethernet-straps","title":"地址、时钟与复位","detail":"按实选 PHY 检查地址绑带、复位拉电平、参考时钟方向和延迟配置，记录 PHY 与主控各自的设置。","refs":["guide/127","aiot/51"]},
+    {"id":"ethernet-pull","title":"管理接口","detail":"核对 MDIO 串联 22 Ω 和外部 1.5～1.8 kΩ 上拉，上拉电源匹配所选 IO 域。","refs":["guide/128"]},
+    {"id":"ethernet-match","title":"收发端匹配","detail":"RGMII 的 RX 组 22 Ω 串阻靠 PHY，TX 组靠主控。复核 PHY 到网口变压器的隔离和引脚顺序。","refs":["guide/128","guide/186","aiot/52"]}
+  ]},
+  {"id":"hdmi","topic":"HDMI Type-A","rails":["image09","image18","sw1","usb"],"checks":[
+    {"id":"hdmi-phy","title":"PHY 电源与 REXT","detail":"检查 0.9 V 和 1.8 V 模拟电源及去耦，REXT 就近经 1.62 kΩ、±1% 电阻接地。","refs":["guide/96","aiot/18"]},
+    {"id":"hdmi-tmds","title":"TMDS 串联匹配","detail":"核对四对 TMDS 的 P/N 极性与插座顺序。每根线在主控端串 2.2 Ω。","refs":["guide/96","aiot/41"]},
+    {"id":"hdmi-ddc","title":"DDC 电平转换","detail":"SCL、SDA 来自 VCCIO7。检查到接口侧 5 V 总线的电平转换、两侧上拉和断电防回灌。","refs":["guide/97"]},
+    {"id":"hdmi-hpd","title":"HPD 热插拔","detail":"座端串 1 kΩ，预留 100 kΩ 下拉。芯片 HPDIN 端建议加 100 nF 消抖。","refs":["guide/96"]},
+    {"id":"hdmi-power","title":"连接器 18 脚","detail":"检查 Type-A 的 18 脚电压为 4.8～5.3 V，1 µF 去耦靠近插座。","refs":["guide/97"]},
+    {"id":"hdmi-cec","title":"CEC 隔离","detail":"若保留 CEC，核对复用组及图 2-119 的断电隔离。若省去，在核对记录中说明未用脚处理。","refs":["guide/97","guide/137"]},
+    {"id":"hdmi-esd","title":"静电防护","detail":"TVS 紧靠连接器，使放电路径先经过保护器件。按参考图和实选器件核对电容与接地。","refs":["guide/183","aiot/41"]}
+  ]},
+  {"id":"otg","topic":"USB 3.0 OTG / 烧录","rails":["usb","phy09","phy18","sw1"],"matchKeys":["USB3_OTG0"],"checks":[
+    {"id":"otg-port","title":"烧录口选择","detail":"上层口下载必须接 USB3_OTG0_DP、DM 与 VBUSDET。若需 SuperSpeed，核对与 MULTI_PHY0 的固定配对。","refs":["guide/74","guide/76","board"]},
+    {"id":"otg-sense","title":"VBUS 检测","detail":"核对分压，使 VBUSDET 的有效高电平在 2.7～3.3 V，建议脚边加 100 nF。","refs":["guide/76"]},
+    {"id":"otg-role","title":"角色与电源隔离","detail":"Type-C 仅受电。核对上层 USB-A 切至 Device 后关闭对外 5 V、阻断反灌并保留插入检测。若接 ID，核查 100 Ω 串阻及 ESD。","refs":["guide/76","guide/77","board"]},
+    {"id":"otg-match","title":"数据线匹配","detail":"D± 各串 2.2 Ω。使用 SuperSpeed 时 SSTX 各串 100 nF，SSRX 各串 0 Ω。","refs":["guide/78","guide/79"]}
+  ]},
+  {"id":"host3","topic":"USB 3.0 Host","rails":["usb","phy09","phy18","sw1"],"matchKeys":["USB3_HOST1"],"checks":[
+    {"id":"host3-phy","title":"收发通道","detail":"核对下层座的 HOST1 D± 与 MULTI_PHY1 收发对。检查上下层针序和差分极性。","refs":["guide/75","board"]},
+    {"id":"host3-caps","title":"耦合与匹配","detail":"D± 串 2.2 Ω。SSTX 串 100 nF 交流耦合电容，SSRX 串 0 Ω。","refs":["guide/78","guide/79"]},
+    {"id":"host3-supply","title":"模拟电源","detail":"核对 MULTI_PHY 0.9 V、1.8 V 电源上的 4.7 µF 和 100 nF 去耦。","refs":["guide/78"]},
+    {"id":"host3-vbus","title":"限流开关","detail":"核对 VBUS 的限流、GPIO 使能和启动默认状态，外接负载计入输入预算。","refs":["guide/78"]}
+  ]},
+  {"id":"host2","topic":"USB 2.0 Host ×2","rails":["usb","phy09","phy18","sw1"],"matchKeys":["USB2_HOST2","USB2_HOST3"],"checks":[
+    {"id":"host2-port","title":"上下层端口","detail":"逐层检查 HOST2 与 HOST3 各自的一对 DP、DM，确认接插件触点方向。","refs":["guide/75","guide/76","board"]},
+    {"id":"host2-esd","title":"匹配与保护","detail":"每根 D± 串 2.2 Ω，预留 ESD 器件，寄生电容不超过 3 pF。","refs":["guide/77"]},
+    {"id":"host2-vbus","title":"双口 5 V","detail":"核查两路 VBUS 的限流开关、使能和同时带载预算。记录是否共用开关。","refs":["guide/78"]}
+  ]},
+  {"id":"csi","topic":"MIPI CSI","rails":["image09","image18"],"matchKeys":["MIPI_CSI_RX"],"checks":[
+    {"id":"csi-lane","title":"通道与时钟","detail":"单路四通道共用 CLK0。拆为两路时 D0、D1 对应 CLK0，D2、D3 对应 CLK1。","refs":["guide/91"]},
+    {"id":"csi-power","title":"PHY 供电","detail":"核对 0.9 V、1.8 V 两组模拟供电的磁珠隔离与就近去耦。","refs":["guide/92"]},
+    {"id":"csi-sensor","title":"传感器控制","detail":"按选定模组核对 FPC 触点、MCLK、I²C 地址、复位、待机和各电源时序。","refs":["guide/95","aiot/37"]}
+  ]},
+  {"id":"dsi","topic":"MIPI DSI","rails":["image09","image18"],"checks":[
+    {"id":"dsi-lane","title":"显示输出选择","detail":"TX0 与 LVDS 共用 PHY，TX1 可独立工作。按屏规格核对通道数、时钟和 FPC 极性。","refs":["guide/99","guide/100"]},
+    {"id":"dsi-power","title":"显示 PHY","detail":"按选定 TX 端核对 0.9 V、1.8 V 模拟电源磁珠及去耦，确认未用端口的处理。","refs":["guide/99","guide/100","guide/137"]},
+    {"id":"dsi-backlight","title":"背光与上电","detail":"若用 LED 升压背光，EN、PWM 优先选内部下拉的 GPIO，再外接下拉，核对与面板复位的顺序。","refs":["guide/110"]}
+  ]},
+  {"id":"codec","topic":"3.5 mm 音频","rails":["audio","sys"],"checks":[
+    {"id":"codec-i2s","title":"数字接口","detail":"参考 I2S1 M0 的收发方向和时钟。RK809-5 音频 IO 由 LDO4 供电，核对主控端 IO 域。","refs":["guide/63","aiot/20","aiot/22"]},
+    {"id":"codec-jack","title":"耳机座","detail":"确定三段或四段接法。按耳机输出方案核对 HP_SNS 参考地及拾音支路。","refs":["guide/121","aiot/54"]},
+    {"id":"codec-det","title":"耳机检测","detail":"HP_DET 串 1 kΩ，接 100 nF 滤波，预留 ESD 器件。","refs":["guide/122"]},
+    {"id":"codec-pump","title":"电荷泵","detail":"RK809-5 的 33 脚也给内部电荷泵供电。即使不接扬声器，也要核对该脚电源和 LC 滤波。","refs":["guide/122"]}
+  ]},
+  {"id":"pmic","topic":"USB-C 5 V / RK809-5","rails":["usb","sys","logic","cpu","gpu","npu","pmu09","pmu33"],"matchKeys":["PMIC"],"checks":[
+    {"id":"pmic-adapter","title":"5 V 输入","detail":"按仅受电的 Type-C 方案核查 CC 识别、可用电流、输入保护及启动浪涌。特别核对参考板 12 V 前级和本板的差异。","refs":["board","guide/62","aiot/5"]},
+    {"id":"pmic-auto","title":"取消电源键","detail":"若用 VDC 开机，核查 VCC_RTC、VDC 门限，以及 EXT_EN 拉高后 VCC9 达标的时间。实测值可在时序页记录。","refs":["guide/63"]},
+    {"id":"pmic-control","title":"PMIC 管理总线","detail":"I2C0 默认给 PMIC，核验 SCL、SDA 外部上拉与 PMUIO2 电源一致。核对 PMIC_INT 和 SLEEP 连接。","refs":["guide/135","aiot/9"]},
+    {"id":"pmic-sequence","title":"必供电源与去耦","detail":"按表 2-11 确认首次上电必供域。检查 IO 电源脚就近 100 nF 去耦，未供电的模块在软件侧禁用。","refs":["guide/45","guide/47","guide/48"]},
+    {"id":"pmic-npu","title":"NPU 供电差异","detail":"VDD_NPU 章节要求 BUCK 至少 2 A，RK809-5 的 BUCK4 标注最大 1.5 A。启用前确认方案适用性，记录选型依据。","refs":["guide/52","guide/61"]}
+  ]},
+  {"id":"header","topic":"40 针扩展","rails":["usb","pmu18","pmu33","sw1","vio"],"matchKeys":[],"checks":[
+    {"id":"header-fixed","title":"排针方向","detail":"按 J8 核对 1 号针、电源、地和 ID 预留位。分别记录排针的供电方向和 GPIO 逻辑电平。","refs":["pi4-j8/10","pi4-gpio-io"]},
+    {"id":"header-mux","title":"复用与占用","detail":"同一外设统一选择 M 组，逐针比对板载资源与上电配置脚，记录冲突处理。","refs":["guide/44","guide/23","guide/24"]},
+    {"id":"header-levels","title":"电平兼容","detail":"核查 PMUIO0 的固定 1.8 V 及其他域实供电，检查外接上拉、电平转换和设备树配置。","refs":["guide/44","guide/45"]}
+  ]},
+  {"id":"debug","topic":"UART2 调试","rails":["pmu33"],"checks":[
+    {"id":"debug-route","title":"调试通道","detail":"默认使用 UART2_TX_M0、UART2_RX_M0。若改组，核对与 SDMMC0 的球位冲突以及引导阶段输出。","refs":["guide/25","guide/44","aiot/14"]},
+    {"id":"debug-protect","title":"串阻与防护","detail":"收发线各串 100 Ω，并增加 TVS 保护。","refs":["guide/25"]},
+    {"id":"debug-level","title":"接线与电平","detail":"核查调试器电平、收发交叉和共地。若引出电源脚，注明供电方向并避免反灌。","refs":["guide/25","guide/44","aiot/65"]}
+  ]},
+  {"id":"reset","topic":"RESET / MASKROM","rails":["pmu33","phy18"],"matchKeys":["reset"],"checks":[
+    {"id":"reset-reset","title":"复位链路","detail":"检查 RESETB 到 nPOR 的低有效路径，nPOR 上拉与 PMUIO1 同电压，两端核对 100 nF 滤波。","refs":["guide/21","guide/23","guide/63"]},
+    {"id":"reset-protection","title":"按键防护","detail":"复位键经 TVS、100 Ω 到芯片端滤波电容，核对器件顺序。","refs":["guide/142"]},
+    {"id":"reset-recovery","title":"省去 RECOVERY","detail":"取消按键仍须保留 SARADC_VIN0 到 VCCA_1V8 的 10 kΩ 上拉，避免悬空时误入 Loader。","refs":["guide/72"]},
+    {"id":"reset-maskrom","title":"MASKROM 按键","detail":"原厂在 eMMC D0 或 CLK 预留测试点。本板另设按键需复核隔离、支路长度和负载。","refs":["guide/37","board"]}
+  ]},
+  {"id":"rtc","topic":"RTC 电池座","rails":["sys","pmu33"],"matchKeys":[],"checks":[
+    {"id":"rtc-rtc","title":"备用时钟方案","detail":"若用纽扣电池保时，指南建议外置 RTC。VCC_RTC 同时供 PMIC 内部逻辑，须最早或同步上电。","refs":["guide/63"]},
+    {"id":"rtc-battery","title":"后备电源","detail":"按所选 RTC 和电池规格确认极性、切换与静态电流，核查一次电池的反向充电路径。","refs":["guide/63","board"]},
+    {"id":"rtc-wake","title":"时钟与唤醒","detail":"若以外部时钟驱动 CLK32K_IN，核对 32.768 kHz 幅度和电源域。另核对 I²C、中断和需要的闹钟唤醒。","refs":["guide/21","guide/63","aiot/9"]}
+  ]},
+  {"id":"fan","topic":"5 V 风扇","rails":["usb"],"checks":[
+    {"id":"fan-load","title":"输入预算","detail":"核对两针 5 V 风扇的额定、启动电流和连接器容量，计入适配器直供峰值。","refs":["board"]},
+    {"id":"fan-ctrl","title":"风扇控制","detail":"确认常供电或开关控制。若选开关，按风扇规格核查驱动、保护与启动状态。","refs":["board"]},
+    {"id":"fan-thermal","title":"实装散热","detail":"核对插座极性和散热器净空，记录典型外壳与负载下的温升。","refs":["guide/192","board"]}
+  ]}
+],"measures":[
+  {"id":"rtc-input","title":"VCC_RTC 开机电压","detail":"采用 VDC 触发时，检查 PMIC 的 VCC_RTC 电压。","unit":"V","op":"gt","threshold":3,"refs":["guide/63"]},
+  {"id":"vdc","title":"VDC 触发电压","detail":"采用 VDC 触发时记录实测电平，指南建议约 1.2 V。","unit":"V","op":"gt","threshold":0.55,"refs":["guide/63"]},
+  {"id":"vcc9","title":"EXT_EN → VCC9","detail":"从 EXT_EN 拉高到 VCC9 超过 3.0 V 的间隔，适用于 VDC 开机。","unit":"ms","op":"lte","threshold":1.5,"refs":["guide/63"]},
+  {"id":"por-delay","title":"末路稳定 → RESETn 释放","detail":"末路启动电源稳定到 RESETn 上升的低电平保持时间。","unit":"ms","op":"gte","threshold":10,"refs":["guide/47"]},
+  {"id":"por-width","title":"复位低脉宽","detail":"按 24 MHz 主时钟统计低电平持续周期，单独检查最小脉宽。","unit":"周期","op":"gte","threshold":100,"refs":["guide/21"]},
+  {"id":"down-reset","title":"复位拉低 → 首路掉电","detail":"关机时，从 RESETn 下降沿到第一路电源开始下降的间隔。","unit":"ms","op":"gt","threshold":0,"refs":["guide/47"]}
+]}

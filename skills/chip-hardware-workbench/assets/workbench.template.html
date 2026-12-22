@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChipQuest · 芯片设计工坊</title>
+<style>
+:root{color-scheme:light;--ink:#172e27;--muted:#52655d;--accent:#155c46;--paper:#fff;--bg:#f2f6f3;--soft:#e9f4ec;--line:#d8e2dc;--amber:#75480d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Inter","Microsoft YaHei UI","PingFang SC",sans-serif}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid #27876b;outline-offset:2px}
+.shell{max-width:1350px;margin:auto;padding:0 32px}
+header{background:#153d31;color:#fff;border-bottom:3px solid #b8dca7;padding:23px 0 27px}
+header p{margin:0 0 4px;color:#c8e3d1;letter-spacing:.09em;font-size:.8rem}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0}
+main{padding-top:24px!important;padding-bottom:35px!important}
+.toolbar{display:grid;grid-template-columns: minmax(200px,2fr) repeat(3,minmax(112px,1fr)) auto;align-items:end;gap:12px}
+label{display:block;color:var(--muted);font-size:.84rem;font-weight:650}
+input,select,.reset{display:block;width:100%;min-height:42px;margin-top:4px;padding:7px 10px;background:var(--paper);border:1px solid #aabeb2;border-radius:7px;font-size:.91rem}
+.reset{white-space:nowrap}.reset:hover{background:var(--soft)}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:17px 0 10px}
+#count{margin:0;font-weight:700}
+.hint{margin:0;color:var(--muted);font-size:.85rem}
+.workspace{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(330px,1fr);gap:16px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.list{height:clamp(400px,60vh,740px);overflow:auto;scrollbar-gutter:stable}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left}
+th,td{padding:9px 13px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#eaf2ec;color:#344c41;text-align:left;font-size:.82rem}
+.list th{position:sticky;top:0;z-index:1}
+.list td{vertical-align:middle}
+.list th:first-child,.list td:first-child{padding-left:16px}
+.list tr:last-child td{border-bottom:0}
+.pin-button{display:inline-block;padding:2px 0;border:0;background:none;color:var(--accent);font-weight:750;text-align:left}
+.pin-button:hover{text-decoration:underline}
+tr.selected td{background:var(--soft)}
+tr.selected td:first-child{box-shadow:inset 3px 0 var(--accent)}
+tr[data-pin]:hover td{background:#f0f7f2}
+.mono{font-family:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.77rem;white-space:nowrap;background:#edf2ee;color:#485e53}
+.badge.assigned{background:#dcefe3;color:#174e38;font-weight:700}
+.result-context{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+.detail{padding:18px 19px}
+.detail h2{font-size:1.45rem;line-height:1.25;margin:0}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ball{margin:4px 0 15px}
+.card{border-radius:7px;padding:11px 12px;background:#f3f7f4;margin-bottom:16px}
+.card h3,.detail h3{font-size:.92rem;margin:0 0 6px}
+.card p{margin:0}
+.detail table{font-size:.85rem;table-layout:fixed;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.detail table th,.detail table td{padding:7px 8px;overflow-wrap:anywhere}
+.detail table th:first-child{width:49px}
+.detail table th:nth-child(2){width:43%}
+.detail table tr:last-child td{border-bottom:0}
+.detail .current td{background:var(--soft)}
+.detail .matched td:nth-child(2){font-weight:750;color:var(--accent)}
+.detail details{margin-top:15px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--accent);font-weight:650}
+.detail details p{margin:6px 0 0;font-size:.86rem}
+.note{background:#fff4de;color:var(--amber);padding:8px 10px;border-radius:6px;margin:8px 0 12px;font-size:.85rem}
+.empty{color:var(--muted);padding:22px 16px!important}
+.source{margin-top:13px;font-size:.81rem;color:var(--muted)}
+.source p{margin:6px 0}
+@media(min-width:741px){.detail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+[hidden]{display:none!important}
+.views{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#e5eee8}
+.views button{border:0;border-radius:5px;background:transparent;padding:4px 10px;font-size:.86rem}
+.views button[aria-pressed="true"]{background:var(--paper);color:var(--accent);font-weight:750}
+.map-header{padding:13px 15px 10px}
+.map-header h2{margin:0;font-size:1.07rem}
+.map-header .hint{margin:3px 0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 14px;margin:0;padding:0;list-style:none;font-size:.78rem;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ball,#8fa9a3)}
+.legend .np i{background:transparent;border:1px dashed #738984;border-radius:2px}
+.map-scroll{overflow:auto;margin:0 12px 12px;padding:2px;scrollbar-gutter:stable}
+.chip{min-width:580px;max-width:760px;margin:auto;padding:9px 11px 12px;border-radius:10px;background:#162f2c;color:#c8ded5}
+.chip-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 7px;font:600 .78rem/1.4 "Cascadia Mono",Consolas,monospace;letter-spacing:.04em}
+.chip-top b{color:#f0fff6;font-size:.97rem}
+.matrix{display:grid;grid-template-columns:repeat(29,minmax(0,1fr));align-items:center;text-align:center}
+.axis,.ball-site{width:100%;aspect-ratio:1;display:grid;place-items:center}
+.axis{font:600 clamp(.58rem,.9vw,.7rem)/1 "Cascadia Mono",Consolas,monospace}
+.origin{color:#ffce6b;font-size:.78rem}
+.ball-site{appearance:none;border:0;padding:0;background:none;color:inherit;border-radius:4px}
+.ball-site:focus-visible{outline:2px solid white;outline-offset:-1px}
+.ball-site::before{content:"";width:53%;aspect-ratio:1;border-radius:50%;background:var(--ball,#8fa9a3)}
+.gpio{--ball:#63d6ae}
+.used{--ball:#ffce6b}
+.ball-site.np::before{width:25%;border-radius:2px;border:1px dashed #53746b;background:none}
+.ball-site.a1::before{outline:1px solid #ffce6b;outline-offset:2px}
+.ball-site.dim::before{opacity:.2}
+.ball-site:hover,.ball-site[aria-pressed="true"]{background:#42635a}
+.ball-site:hover::before,.ball-site:focus-visible::before,.ball-site[aria-pressed="true"]::before{outline:2px solid white;outline-offset:2px;opacity:1}
+.ball-tooltip{position:fixed;z-index:5;max-width:min(295px,calc(100vw - 20px));padding:8px 11px;border-radius:7px;background:#10251f;color:#f3fff8;border:1px solid #6b9a87;box-shadow:0 4px 18px #10251f33;pointer-events:none;font-size:.82rem;overflow-wrap:anywhere}
+.ball-tooltip b,.ball-tooltip span{display:block}.ball-tooltip span{color:#cbe4d9}
+.signals{margin:0;padding-left:20px}
+.signals li{margin:4px 0;overflow-wrap:anywhere}
+.peripherals{display:grid;grid-template-columns:218px minmax(0,1fr);gap:16px;align-items:start}
+.peripheral-nav{padding:8px 11px;max-height:720px;overflow:auto}
+.peripheral-nav details{border-bottom:1px solid var(--line)}
+.peripheral-nav details:last-child{border:0}
+.peripheral-nav summary{padding:7px 3px;font-size:.88rem}
+.peripheral-nav summary span{font-weight:400;color:var(--muted);margin-left:5px}
+.peripheral-buttons{display:flex;flex-wrap:wrap;gap:5px;padding:0 2px 8px}
+.peripheral-buttons button,.route-nav a{border:1px solid #b4c7ba;border-radius:5px;padding:4px 8px;background:white;color:var(--accent);font-size:.78rem;text-decoration:none}
+.peripheral-buttons button[aria-pressed="true"]{color:white;background:var(--accent);border-color:var(--accent);font-weight:700}
+.peripheral-detail{padding:15px 16px}
+.peripheral-detail h2{margin:0;font-size:1.35rem}
+.peripheral-detail .hint{margin:4px 0 11px}
+.route-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
+.route-nav a:hover,.peripheral-buttons button:hover:not([aria-pressed="true"]){background:var(--soft)}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:12px;align-items:start}
+.route{min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;scroll-margin-top:12px}
+.route h3{margin:0;padding:8px 10px;font-size:.89rem;background:#dcece0}
+.route h3 span{margin-left:7px;color:var(--muted);font-size:.75rem;font-weight:500}
+.route-heading,.peripheral-heading,.scope{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px}
+.route-heading{background:#dcece0;padding-right:8px}
+.map-action{padding:2px 6px;background:var(--paper);border:1px solid #aabeb2;border-radius:4px;color:var(--accent);font-size:.75rem}
+.map-action:hover{background:var(--soft)}
+.scope{margin-top:7px;padding:5px 8px;background:var(--soft);border-radius:5px;font-size:.82rem}
+.route table{font-size:.82rem}
+.route th,.route td{padding:5px 7px;overflow-wrap:anywhere}
+.route td:first-child{width:54%}.route td:last-child{width:36px}
+.route td:nth-child(2),.route td:nth-child(3){white-space:nowrap}
+.route tr:last-child td{border-bottom:0}
+.route tr.match td,.route tr.board td{background:#e9f5ec}
+.route .pin-button{padding:0}
+.route .badge{margin-left:4px;padding:1px 4px;font-size:.68rem;vertical-align:middle}
+.route .busy{color:#784500;background:#fff0d8}
+.plan-top{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.plan-top p{margin:2px 0;color:var(--muted);font-size:.85rem}
+.plan-actions{display:flex;gap:5px;flex-wrap:wrap}
+.plan-actions button,.plan-library button,.plan-editor button{border:1px solid #adbbb2;border-radius:5px;background:#fff;padding:4px 7px;color:var(--accent);font-size:.8rem}
+.plan-actions button:hover,.plan-library button:hover,.plan-editor button:hover{background:var(--soft)}
+.plan-grid{display:grid;grid-template-columns:168px minmax(0,1fr) minmax(240px,285px);gap:10px;align-items:start}
+.plan-library,.plan-editor{padding:10px}
+.plan-library h2,.plan-editor h2{margin:0 0 6px;font-size:.96rem}
+.plan-library input{min-height:31px;margin:5px 0;padding:4px 6px}
+.plan-library-list{max-height:555px;overflow:auto}
+.plan-library details{border-top:1px solid var(--line);padding:3px 0}
+.plan-library summary{font-size:.8rem}
+.plan-library details button{margin:2px 2px 2px 0;cursor:grab}
+.plan-viewport{overflow:auto;background:#f7fbf8;min-width:0}
+.plan-stage{position:relative}
+.plan-surface{position:absolute;inset:0 auto auto 0;width:940px;height:660px;transform-origin:top left;isolation:isolate;background-color:#f7fbf8;background-image:radial-gradient(#9ab5a280 1px,transparent 1px);background-size:16px 16px}
+.plan-surface canvas,.plan-nodes{position:absolute;inset:0;width:100%;height:100%}
+.plan-node{position:absolute;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;text-align:left;cursor:grab;touch-action:none;user-select:none;border:0;border-radius:9px;background:none;padding:0 28px 0 56px}
+.plan-node:active{cursor:grabbing}
+.plan-node:hover{background:#6a49ab0c;outline:2px solid #8e72d1;outline-offset:1px}
+.plan-node.compact{padding-left:10px}
+.plan-node strong,.plan-node span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;width:100%}
+.plan-editor{max-height:685px;overflow:auto}
+.plan-editor label{margin-bottom:6px}
+.plan-editor input:not([type=checkbox]),.plan-editor select{min-height:32px;padding:4px 5px;margin-top:2px}
+.plan-editor h3{font-size:.88rem;margin:9px 0 4px}
+.plan-link{border:1px solid var(--line);border-radius:6px;margin:7px 0;padding:6px}
+.plan-link-head{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.plan-link summary{font-size:.78rem;margin-top:4px}
+.plan-pin-options{max-height:175px;overflow:auto}
+.plan-pin-options label{display:flex;align-items:start;gap:5px;font-size:.73rem;margin:3px 0;font-weight:500;overflow-wrap:anywhere}
+.plan-pin-options input{display:inline;width:auto;min-height:0;margin:3px 0 0}
+.plan-report{padding:10px;margin-top:10px}
+.plan-report table{font-size:.83rem}
+.plan-report ul{margin:6px 0 10px;padding-left:23px}
+.plan-report .report-table{max-height:310px;overflow:auto}
+.site-nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}
+.site-intro{margin:0 0 14px}
+.site-intro h2,.site-panel h2{margin:0 0 5px;font-size:1.22rem}
+.site-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin-bottom:14px}
+.site-card{padding:12px 13px;text-align:left;cursor:pointer}
+.site-card:hover{border-color:#71a38c;background:#fbfefb}
+.site-card strong{display:block;color:var(--accent);margin:0 0 4px}
+.site-card .badge{margin-left:6px}
+.site-panel{padding:14px;margin-bottom:12px}
+.site-panel p{margin:5px 0 8px}
+.site-panel ul,.site-panel ol{margin:6px 0 0;padding-left:24px}
+.site-panel li{margin:5px 0}
+.site-panel table td:first-child{min-width:95px}
+.site-panel .tree{list-style:none;border-left:2px solid #aac9b8}
+.site-panel .tree li{padding:4px 0}
+.site-table{overflow:auto}
+@media(max-width:1060px){.plan-grid{grid-template-columns:152px minmax(0,1fr)}.plan-editor{grid-column:1/-1;max-height:none}.plan-library-list{max-height:440px}}
+@media(max-width:580px){.plan-grid{grid-template-columns:minmax(0,1fr)}.plan-library-list{max-height:135px}.plan-editor{grid-column:auto}.plan-viewport{max-width:100%}}
+@media(max-width:740px){.peripherals{grid-template-columns:1fr;gap:12px}.peripheral-nav{max-height:12rem}.route td:first-child{width:auto}}
+@media(max-width:900px){.shell{padding-right:18px;padding-left:18px}.toolbar{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.search{grid-column:1/-1}}
+@media(max-width:740px){.workspace{grid-template-columns:1fr}.list{height:360px}.detail{scroll-margin-top:10px}.shell{padding-right:13px;padding-left:13px}th,td{padding-right:8px;padding-left:8px}}
+@media(max-width:420px){.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.list td{font-size:.82rem}input,select,.reset{min-width:0}}
+</style>
+<style>
+/* WORKSHOP_THEME */
+/* LAB_THEME */
+/* HEADER_THEME */
+/* POWER_THEME */
+/* PERIPHERAL_THEME */
+/* QUEST_THEME */
+/* RESOURCES_THEME */
+/* ASSIST_THEME */
+/* PCB_THEME */
+/* NETLIST_THEME */
+/* WORKSPACE_THEME */
+</style>
+</head>
+<body>
+<header><div class="shell masthead">
+  <div class="brand"><span id="brand-icon"></span><div><h1><strong>ChipQuest</strong> · 芯片设计工坊</h1><p id="site-context"></p></div></div>
+  <nav class="site-nav views" aria-label="工作台导航">
+    <button id="overview-view" type="button" aria-controls="overview" aria-pressed="true">概览</button>
+    <button id="map-view" type="button" aria-controls="map-panel" aria-pressed="false">封装引脚图</button>
+    <button id="peripheral-view" type="button" aria-controls="peripherals" aria-pressed="false">外设复用</button>
+    <button id="list-view" type="button" aria-controls="list" aria-pressed="false">GPIO 列表</button>
+    <button id="planner-view" type="button" aria-controls="planner" aria-pressed="false">板级规划</button>
+    <button id="lab-view" type="button" aria-controls="design-lab" aria-pressed="false">设计室</button>
+  </nav>
+  <button id="quick-open" class="quick-open" type="button" aria-label="全局搜索，快捷键斜杠" title="搜索引脚、外设和资料（/）"><span>搜索</span><kbd>/</kbd></button>
+</div>
+<div class="desk-strip">
+  <div class="shell desk-bar" role="group" aria-label="平台、芯片与板级方案">
+    <div id="desk-platforms" role="group" aria-label="切换平台" hidden></div>
+    <label class="desk-switch"><span id="desk-chip-label">芯片</span><select id="desk-chip" aria-label="切换芯片" autocomplete="off"></select></label>
+    <b class="desk-arrow" aria-hidden="true">›</b>
+    <label class="desk-switch"><span id="desk-board-label">板级方案</span><select id="desk-board" aria-label="切换板级方案" autocomplete="off"></select></label>
+    <button type="button" class="desk-btn primary" id="desk-new">＋ 新建方案</button>
+    <button type="button" class="desk-btn" id="desk-manage">方案管理</button>
+  </div>
+</div></header>
+<dialog id="desk-dialog" aria-labelledby="desk-title"></dialog>
+<div class="shell" id="desk-message" role="status" hidden></div>
+<main class="shell">
+  <section id="overview" aria-label="芯片设计概览"></section>
+  <section id="design-lab" aria-label="板级设计室" hidden>
+    <nav id="lab-nav" aria-label="设计室工具"></nav>
+    <div id="lab-content"></div>
+  </section>
+  <div class="toolbar" id="pin-toolbar" role="search" aria-label="筛选引脚">
+    <label class="search">搜索 GPIO、封装引脚、信号或用途<input id="query" type="search" placeholder="输入引脚编号或信号名" autocomplete="off" spellcheck="false"></label>
+    <button type="button" id="toggle-filters" aria-expanded="false">筛选</button>
+    <label>本板状态<select id="status"><option value="">全部状态</option><option value="assigned">已登记</option><option value="missing">未登记</option></select></label>
+    <label>GPIO Bank<select id="bank"><option value="">全部 Bank</option></select></label>
+    <label>外设类型<select id="family"><option value="">全部类型</option></select></label>
+    <button type="button" class="reset" id="reset">清除筛选</button>
+  </div>
+  <div class="summary">
+    <p id="count" role="status"></p>
+    <button type="button" id="back-to-group" class="map-action" hidden>返回外设</button>
+  </div>
+  <section class="peripherals" id="peripherals" aria-label="外设与引脚" hidden>
+    <nav class="panel peripheral-nav" id="peripheral-nav" aria-label="选择外设"></nav>
+    <section class="panel peripheral-detail" id="peripheral-detail" aria-label="外设引脚表" tabindex="-1"></section>
+  </section>
+  <section id="planner" aria-label="板级功能框图" hidden>
+    <div class="plan-top">
+      <p>拖动空白处平移画布，拖动主控或外设调整位置。点击外设设置引脚复用。</p>
+      <div class="plan-actions">
+        <button type="button" id="plan-undo" disabled>撤销</button>
+        <button type="button" id="plan-redo" disabled>重做</button>
+        <button type="button" id="plan-v5">载入草案</button>
+        <button type="button" id="plan-clear">清空</button>
+        <button type="button" id="plan-tidy">整理位置</button>
+        <button type="button" data-lab="mux">引脚规划</button>
+        <button type="button" id="plan-save">导出 JSON</button>
+        <button type="button" id="plan-open">导入 JSON</button>
+        <button type="button" id="plan-png">导出框图 PNG</button>
+        <input type="file" id="plan-file" accept=".json,application/json" hidden>
+      </div>
+      <p id="plan-message" role="status"></p>
+    </div>
+    <div class="plan-grid">
+      <aside class="panel plan-library">
+        <h2>外设库</h2>
+        <button type="button" id="plan-custom">添加自定义功能块</button>
+        <input type="search" id="plan-library-query" placeholder="搜索外设" aria-label="搜索外设库">
+        <div class="plan-library-list" id="plan-library"></div>
+      </aside>
+      <div class="canvas-zone">
+      <div class="plan-controls">
+        <button type="button" id="plan-fit" title="重置平移和缩放，显示完整框图">适合画布</button>
+        <button type="button" id="plan-zoom-out" aria-label="缩小画布">−</button>
+        <output id="plan-zoom"></output>
+        <button type="button" id="plan-zoom-in" aria-label="放大画布">+</button>
+        <button type="button" id="plan-center" title="只将主控移回画布中央" disabled>主控居中</button>
+        <button type="button" id="plan-expand" aria-pressed="false">大图模式</button>
+        <button type="button" id="show-issues">占用与冲突</button>
+      </div>
+      <div class="panel plan-viewport" id="plan-viewport" aria-label="功能框图画布">
+        <div class="plan-stage" id="plan-stage"><div class="plan-surface" id="plan-surface">
+          <canvas id="plan-lines" width="1880" height="1320" aria-hidden="true"></canvas>
+          <button type="button" id="plan-chip" title="按住拖动主控，方向键微调，按住 Shift 加速"></button>
+          <div class="plan-nodes" id="plan-nodes"></div>
+        </div></div>
+      </div>
+      <div class="diagram-key">
+        <span class="bound">已分配</span><span class="pending">待分配</span><span class="problem">冲突</span>
+        <small>虚线表示接法待定</small>
+      </div>
+      </div>
+      <section class="panel plan-editor" id="plan-editor" aria-label="所选功能块"></section>
+    </div>
+    <details class="panel plan-report" id="plan-report">
+      <summary id="plan-report-summary">引脚占用与冲突</summary>
+      <div id="plan-report-content"></div>
+    </details>
+  </section>
+  <div class="workspace" id="workspace">
+    <section class="panel" id="map-panel" aria-labelledby="map-title">
+      <div class="map-header">
+        <h2 id="map-title"></h2>
+        <p class="hint" id="map-help"></p>
+        <ul class="legend" aria-label="球位图图例">
+          <li class="used"><i></i>本板已登记</li>
+          <li class="gpio"><i></i>未登记 GPIO</li>
+          <li><i></i>电源 / 地 / 专用信号</li>
+          <li class="np"><i></i>无球位（NP）</li>
+        </ul>
+        <div class="scope" id="map-scope" hidden><span></span><button type="button" class="map-action">清除外设标记</button></div>
+        <div id="map-matches" hidden></div>
+      </div>
+      <div class="map-scroll">
+        <div class="chip">
+          <div class="chip-top"><b id="package-chip"></b><span id="package-spec"></span></div>
+          <div id="matrix" class="matrix" role="group" aria-label="BGA 球位矩阵" aria-describedby="map-help"></div>
+        </div>
+      </div>
+    </section>
+    <div class="panel list" id="list" tabindex="0" role="region" aria-label="GPIO 列表" hidden>
+      <table aria-label="GPIO 引脚及本板用途">
+        <thead><tr><th scope="col">GPIO</th><th scope="col">球位</th><th scope="col">本板用途</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <section class="panel detail" id="detail" tabindex="-1" aria-label="引脚详情"></section>
+  </div>
+  <details class="source">
+    <summary>数据来源与范围</summary>
+    <p id="desk-scope">本页是项目工作簿的离线快照。GPIO 未登记表示项目分配表暂无记录，选脚前仍需核对整板占用。</p>
+    <p id="pin-source"></p>
+  </details>
+  <noscript>此页面需要在浏览器中启用 JavaScript 才能筛选引脚。</noscript>
+</main>
+<dialog id="finder" aria-labelledby="find-title">
+  <div class="find-title"><strong id="find-title">搜索工作台</strong><button type="button" id="find-close" aria-label="关闭搜索">×</button></div>
+  <input id="find-input" type="search" placeholder="输入 UART2、AC20、GPIO、手册名…" autocomplete="off" spellcheck="false" aria-label="搜索工作台" aria-controls="find-results" role="combobox" aria-expanded="true" aria-autocomplete="list">
+  <div id="find-results" role="listbox" aria-label="搜索结果"></div>
+  <div class="find-help"><span>↑ ↓ 选择</span><span>Enter 进入</span><span>Esc 关闭</span></div>
+</dialog>
+<div id="ball-tooltip" class="ball-tooltip" role="tooltip" hidden></div>
+<!-- DATA:workbench-profile -->
+<!-- DATA:ball-data -->
+<!-- DATA:pin-data -->
+<!-- DATA:chip-packets -->
+<script>
+"use strict";
+/* WORKSPACE_APP */
+const {profile,pins,matrix:chipMatrix}=questDesk.packet;
+const byId = new Map(pins.map(pin => [pin.id, pin]));
+const registeredCount = pins.filter(pin => pin.uses.length).length;
+const ids = ["query", "status", "bank", "family", "list", "rows", "detail", "count", "reset",
+  "matrix", "map-panel", "map-view", "list-view", "ball-tooltip", "workspace", "peripheral-view",
+  "peripherals", "peripheral-nav", "peripheral-detail", "map-scope"];
+const ui = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+const entities = {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"};
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
+const normalize = value => String(value ?? "").normalize("NFKC").toLowerCase().replace(/[_\s-]+/g, "");
+const sourced = new Map(profile.sources.map(source=>[source.id,source]));
+function sourceLink(id,locator,compact=false) {
+  const source=sourced.get(id);
+  if (!source) return "";
+  const href=source.href+(locator?.page && !source.href.includes("#") ? "#page="+locator.page : "");
+  const page=locator?.page?"p."+locator.page:"";
+  const label=locator?.label??"";
+  const title=[source.title,label,page && !label.includes(page)?page:""].filter(Boolean).join(" · ");
+  const text=compact ? page || label || source.title : title;
+  if(source.catalogOnly)return '<span class="catalog-ref" title="'+escapeHtml(title+" · 原件未随网页打包")+'">'+escapeHtml(text)+'</span>';
+  return '<a target="_blank" rel="noopener" href="'+escapeHtml(href)+'"'+
+    (compact?' title="'+escapeHtml(title)+'" aria-label="'+escapeHtml(title)+'"':"")+'>'+escapeHtml(text)+'</a>';
+}
+function references(items=[]) {
+  return items.map(ref=>sourceLink(ref.id,ref)).filter(Boolean).join(" · ");
+}
+const overview=document.getElementById("overview");
+document.getElementById("site-context").textContent=[profile.chip,profile.board].filter(Boolean).join(" · ");
+document.title="ChipQuest · 芯片设计工坊 · "+[profile.chip,profile.board].filter(Boolean).join(" · ");
+document.getElementById("plan-chip").textContent=profile.chip;
+document.getElementById("package-chip").textContent=profile.chip;
+document.getElementById("package-spec").textContent=profile.package.spec;
+document.getElementById("map-title").textContent=profile.package.title;
+document.getElementById("map-help").textContent=profile.package.orientation+" 悬停查看引脚，点击查看详情。";
+document.getElementById("pin-source").innerHTML=escapeHtml(profile.pinNote ?? "")+
+  (profile.pinSources?.length ? " "+references(profile.pinSources) : "");
+
+function moduleBody(module) {
+  if (!module.items?.length) return '<p class="hint">待整理原厂资料并核对到具体页码、章节或表格。</p>';
+  if (module.kind==="tree") {
+    const rows=new Map(module.items.map(row=>[row.id,row]));
+    function branches(parent) {
+      const items=module.items.filter(row=>(row.parent || "")===parent);
+      if (!items.length) return "";
+      return '<ul class="tree">'+items.map(item=>'<li><strong>'+escapeHtml(item.label)+'</strong> '+
+        escapeHtml(item.value ?? "")+' '+references(item.refs)+
+        (rows.has(item.id)?branches(item.id):"")+'</li>').join("")+'</ul>';
+    }
+    return branches("");
+  }
+  if (module.kind==="sequence") {
+    return "<ol>"+module.items.map(item=>'<li><strong>'+escapeHtml(item.label)+'</strong> '+
+      escapeHtml(item.value ?? "")+' '+references(item.refs)+'</li>').join("")+"</ol>";
+  }
+  const columns=module.columns ?? ["条目","要求或取值"];
+  return '<div class="site-table"><table><thead><tr>'+[...columns,"出处"].map(label=>
+    '<th scope="col">'+escapeHtml(label)+'</th>').join("")+'</tr></thead><tbody>'+
+    module.items.map(item=>'<tr>'+item.cells.map(value=>'<td>'+escapeHtml(value)+'</td>').join("")+
+      '<td>'+references(item.refs)+'</td></tr>').join("")+'</tbody></table></div>';
+}
+
+const modeText = ([cfg, signal, description]) => normalize([signal, description, "CFG" + cfg].join(" "));
+const bankName = id => id.split("_")[0].replace(/^(P[A-Z])\d+$/,"$1");
+const banks = [...new Set(pins.map(pin=>bankName(pin.id)))];
+for(const bank of banks) ui.bank.add(new Option(bank,bank));
+
+let selected = pins.find(pin => pin.uses.length)?.id ?? pins[0]?.id;
+let visible = [];
+let activeView = "overview";
+let selectedBall = byId.get(selected)?.ball;
+const {rows: ballRows, columns: ballColumns, sites} = chipMatrix;
+const matrixOrigin=sites[0]?.[0];
+ui.matrix.style.gridTemplateColumns="repeat("+(ballColumns.length+1)+",minmax(0,1fr))";
+ui.matrix.closest(".chip").style.minWidth=Math.max(270,ballColumns.length*20+20)+"px";
+const gpioAt = new Map(pins.map(pin => [pin.ball, pin]));
+const balls = sites.map(site => {
+  const [position, rawName, signals, reference, referenceNote, type] = site;
+  const gpio = gpioAt.get(position);
+  const label = gpio?.id ?? rawName.split("/").find(name => name.startsWith("LPDDR4")) ?? rawName.split("/")[0];
+  const kind = gpio?.uses.length ? "本板已登记" : gpio ? "未登记 GPIO" : rawName === "NP" ? "无球位（NP）" :
+    type === "G" ? "接地" : /^(PI|API|APO|PO)$/.test(type) ? "电源" : "专用信号";
+  const searchText = normalize([position, rawName, ...signals, reference, referenceNote, kind].join(" "));
+  return {position, rawName, signals, reference, referenceNote, gpio, label, kind, searchText, type};
+});
+const ballByPosition = new Map(balls.map(ball => [ball.position, ball]));
+const ballButtons = new Map();
+const categories = [
+  ["uart", "UART 串口", /^(UART\d+)/],
+  ["i2c", "I²C", /^(I2C\d+)/],
+  ["spi", "SPI / FSPI", /^(SPI\d+|FSPI)/],
+  ["pwm", "PWM", /^(PWM\d+)/],
+  ["can", "CAN", /^(CAN\d+)/],
+  ["storage", "存储 / DDR", /^(SDMMC\d+|EMMC|FLASH|LPDDR[34]|DDR[34]?)(?:_|$)/],
+  ["audio", "音频", /^(I2S\d+|PDM|SPDIF|ACODEC|AUDIOPWM)/],
+  ["ethernet", "以太网", /^(GMAC\d+|ETH\d+|QSGMII)/],
+  ["display", "显示 / 摄像", /^(HDMI_?TX|MIPI_CSI_RX|MIPI_DSI_TX\d+|LVDS_TX\d+|EDP|LCDC|EBC|VOP|CAM|CIF|ISP)/],
+  ["usb", "USB", /^(USB[23](?:_(?:OTG|HOST)\d+)?)/],
+  ["pcie", "PCIe / SATA", /^(PCIE30X[12]|PCIE30|PCIE20|SATA\d*|MULTI_PHY\d*)/],
+  ["analog", "模拟 / 时钟", /^(SARADC|TSADC|CLK32K|REFCLK|XOUT24M|XIN24M)/],
+  ["power", "电源 / 地"],
+  ["system", "系统 / 调试"],
+  ["gpio", "通用 GPIO"]
+];
+for (const [id, label] of categories) ui.family.add(new Option(label, id));
+const peripheralLabels = {HDMITX:"HDMI TX", EMMC:"eMMC", gpio:"通用 GPIO",
+  ground:"地", supply:"电源", clock24:"24 MHz 晶振", reset:"复位"};
+const powerTypes = /^(PI|API|APO|PO)$/;
+
+function identifyPeripheral(signal, cfg, ball) {
+  const override=profile.signalOverrides?.[signal];
+  if (override) return [override.category,override.key];
+  if (byId.get(signal)?.modes.some(mode=>mode[0]===cfg && mode[1]===signal)) return ["gpio", "gpio"];
+  for (const [id,,pattern] of categories) {
+    const match = pattern?.exec(signal);
+    if (match) {
+      const block = match[1];
+      return [id, /^HDMI_?TX$/.test(block) ? "HDMITX" : /^X(?:IN|OUT)24M$/.test(block) ? "clock24" : block];
+    }
+  }
+  if (ball.type === "G") return ["power", "ground"];
+  if (powerTypes.test(ball.type)) return ["power", "supply"];
+  if (/^nPOR/i.test(signal)) return ["system", "reset"];
+  return ["system", signal.split("_")[0]];
+}
+
+const peripheralByKey = new Map();
+const familiesAt = new Map();
+const collator = new Intl.Collator("en", {numeric:true});
+function addPeripheralSignal(ball, signal, cfg) {
+  const [category, key] = identifyPeripheral(signal, cfg, ball);
+  if (!peripheralByKey.has(key)) {
+    peripheralByKey.set(key, {key, category, label:profile.signalOverrides?.[signal]?.label ?? peripheralLabels[key] ?? key, entries:[]});
+  }
+  const route = profile.resourceLab?.routeSignals?.[signal] ?? (cfg === null ? "dedicated" : category === "gpio" ? "gpio" : profile.signalOverrides?.[signal]?.route ??
+    signal.match(/_(M\d+|ORG)$/)?.[1] ?? "common");
+  const searchText = normalize([signal, ball.position, ball.gpio?.id,
+    ball.gpio?.uses.filter(use=>use[1]===signal).map(use => use[2]).join(" "),
+    cfg === null ? "专用 / PHY" : "CFG" + cfg].join(" "));
+  peripheralByKey.get(key).entries.push({ball, signal, cfg, route, searchText});
+  if (!familiesAt.has(ball.position)) familiesAt.set(ball.position, new Set());
+  familiesAt.get(ball.position).add(category);
+}
+for (const ball of balls) {
+  if (ball.gpio) {
+    for (const [cfg, signal] of ball.gpio.modes) addPeripheralSignal(ball, signal, cfg);
+  } else if (ball.rawName !== "NP") {
+    for (const signal of new Set(ball.signals.length ? ball.signals : [ball.label])) addPeripheralSignal(ball, signal, null);
+  }
+}
+const categoryOrder=new Map(categories.map(([id],index)=>[id,index]));
+const peripherals = [...peripheralByKey.values()].sort((a,b)=>
+  (categoryOrder.get(a.category) ?? categories.length)-(categoryOrder.get(b.category) ?? categories.length) ||
+  collator.compare(a.key,b.key));
+let selectedPeripheral = peripheralByKey.has("UART2") ? "UART2" : peripherals[0]?.key;
+let mapScope = null;
+const routeNames = {common:"无 M 后缀", dedicated:"专用 / PHY 球位", gpio:"GPIO 模式"};
+const routePriority = {common:-2,dedicated:-1,gpio:0,ORG:99};
+const rolePriority = ["SCL","SDA","TX","RX","RTSN","CTSN","CLK","MOSI","MISO","CMD"];
+
+function signalPriority(signal, key) {
+  const role = signal.slice(key.length + 1).split("_")[0].toUpperCase();
+  const order = rolePriority.indexOf(role);
+  return order < 0 ? rolePriority.length : order;
+}
+
+function filterPeripherals(filters) {
+  const query = ui.query.value.trim().toUpperCase();
+  const exactBall = ballByPosition.has(query) ? query : "";
+  return peripherals.filter(peripheral => !filters.family || filters.family === peripheral.category).map(peripheral => {
+    const entries = peripheral.entries.filter(({ball}) => {
+      if (!filters.status && !filters.bank) return true;
+      return ball.gpio && matchesPin(ball.gpio, {...filters, terms:[], family:""});
+    });
+    const label = normalize(peripheral.key + " " + peripheral.label);
+    const match = entry => exactBall ? entry.ball.position === exactBall :
+      filters.terms.every(term => label.includes(term) || entry.searchText.includes(term));
+    return {peripheral, entries, matches:entries.filter(match)};
+  }).filter(result => result.matches.length);
+}
+
+function renderRoute(peripheral, route, entries, marked, index) {
+  entries.sort((a,b)=>signalPriority(a.signal,peripheral.key) - signalPriority(b.signal,peripheral.key) ||
+    collator.compare(a.signal,b.signal) || collator.compare(a.ball.position,b.ball.position));
+  const routeName = routeNames[route] ?? route;
+  const rows = entries.map(entry => {
+    const {ball, signal, cfg} = entry;
+    const board = ball.gpio?.uses.find(use => use[0] === cfg && use[1] === signal);
+    const conflict = board ? null : ball.gpio?.uses[0];
+    const note = ball.gpio?.modes.find(mode => mode[0] === cfg && mode[1] === signal)?.[2] ?? "";
+    const status = board ? '<span class="badge assigned" title="' + escapeHtml(board[2]) + '">本板</span>' :
+      conflict ? '<span class="badge busy" title="' + escapeHtml(conflict[2] || conflict[1]) + '">已有用途</span>' : "";
+    const warning = note.includes("CFG 记录不一致") ?
+      '<span class="badge busy" title="' + escapeHtml(note) + '">CFG 待核对</span>' : "";
+    return '<tr class="' + (board ? "board " : "") + (marked.has(entry) ? "match" : "") + '">' +
+      '<td><code class="mono">' + escapeHtml(signal) + '</code>' + status + warning + '</td>' +
+      '<td class="mono">' + escapeHtml(ball.gpio?.id ?? "—") + '</td>' +
+      '<td><button class="pin-button mono" type="button" data-jump="' + escapeHtml(ball.position) +
+      '" title="在球位图中查看">' + escapeHtml(ball.position) + '</button></td>' +
+      '<td class="mono">' + escapeHtml(cfg ?? "—") + '</td></tr>';
+  }).join("");
+  return '<section class="route" id="mux-route-' + index + '"><div class="route-heading"><h3>' + escapeHtml(routeName) +
+    '<span>' + entries.length + ' 条</span></h3><button type="button" class="map-action" data-route="' +
+    escapeHtml(route) + '">在图中标出</button>' +
+    (!(route in routeNames)?'<button type="button" class="map-action" data-use-route="'+escapeHtml(route)+'">用这组规划</button>':'')+
+    '</div><table aria-label="' + escapeHtml(peripheral.label + " " + routeName) +
+    '"><thead><tr><th scope="col">信号</th><th scope="col">GPIO</th><th scope="col">球位</th>' +
+    '<th scope="col">CFG</th></tr></thead><tbody>' + rows + '</tbody></table></section>';
+}
+
+function renderPeripherals() {
+  const filters = readFilters();
+  const results = filterPeripherals(filters);
+  const nav = ui["peripheral-nav"];
+  const detail = ui["peripheral-detail"];
+  const current = results.find(result => result.peripheral.key === selectedPeripheral) ?? results[0];
+  ui.count.textContent = "显示 " + results.length + " 个外设或信号组";
+  if (!current) {
+    nav.innerHTML = '<p class="hint">没有匹配的外设</p>';
+    detail.innerHTML = '<p class="hint">可以更换关键词或清除筛选。</p>';
+    return;
+  }
+  const previouslyOpen = new Set([...nav.querySelectorAll("details[open]")].map(group=>group.dataset.category));
+  const {peripheral, entries, matches} = current;
+  selectedPeripheral = peripheral.key;
+  nav.innerHTML = categories.map(([id,label]) => {
+    const group = results.filter(result => result.peripheral.category === id);
+    if (!group.length) return "";
+    const buttons = group.map(({peripheral:item}) => '<button type="button" data-peripheral="' +
+      escapeHtml(item.key) + '" aria-pressed="' + (item.key === selectedPeripheral) + '">' +
+      escapeHtml(item.label) + '</button>').join("");
+    return '<details data-category="' + id + '"' + (peripheral.category === id || previouslyOpen.has(id) || filters.terms.length ? " open" : "") +
+      '><summary>' + escapeHtml(label) + '<span>' + group.length + '</span></summary>' +
+      '<div class="peripheral-buttons">' + buttons + '</div></details>';
+  }).join("");
+  const routes = new Map();
+  for (const entry of entries) {
+    if (!routes.has(entry.route)) routes.set(entry.route, []);
+    routes.get(entry.route).push(entry);
+  }
+  const order = [...routes.keys()].sort((a,b)=>(routePriority[a] ?? 10) - (routePriority[b] ?? 10) || collator.compare(a,b));
+  const marked = new Set(filters.terms.length && matches.length < entries.length ? matches : []);
+  const alternateGpio = order.some(route => /^M\d+$/.test(route));
+  const hint = alternateGpio ? "按原厂 M 组排列。CFG 是单引脚的复用值，同组信号可能使用不同 CFG。" :
+    "点击球位可在封装图中定位。";
+  const dedicatedNote = routes.has("dedicated") ?
+    '<p class="hint">专用 / PHY 球位不使用 GPIO CFG。共享 PHY 信号可能出现在不同外设的表里。</p>' : "";
+  const filterNote = filters.bank || filters.status ?
+    '<p class="hint">当前按 Bank 或登记状态筛选，表中可能只显示一组的部分信号。</p>' : "";
+  const summary = new Set(entries.map(entry => entry.ball.position)).size + " 个球位";
+  const links = order.length > 1 ? '<nav class="route-nav" aria-label="引脚方案">' +
+    order.map((route,index) => '<a href="#mux-route-' + index + '">' + escapeHtml(routeNames[route] ?? route) +
+    '</a>').join("") + '</nav>' : "";
+  detail.innerHTML = '<div class="peripheral-heading"><h2>' + escapeHtml(peripheral.label) +
+    '</h2><div class="plan-actions"><button type="button" class="map-action" data-add-to-plan>加入板级规划</button>' +
+    '<button type="button" class="map-action" data-lab="mux" data-lookup="'+escapeHtml(peripheral.key)+'">比较复用组</button>'+
+    '<button type="button" class="map-action" data-lab="guide" data-lookup="'+escapeHtml(peripheral.key)+'">外设百科</button>'+
+    '<button type="button" class="map-action" data-route="all">在球位图标出本外设</button></div></div><p class="hint">' + summary + ' · ' +
+    hint + '</p>' + dedicatedNote + filterNote + links + '<div class="route-grid">' +
+    order.map((route,index)=>renderRoute(peripheral, route, routes.get(route), marked, index)).join("") + '</div>';
+}
+
+ui["peripheral-nav"].addEventListener("click", event => {
+  const button = event.target.closest("[data-peripheral]");
+  if (!button) return;
+  selectedPeripheral = button.dataset.peripheral;
+  renderPeripherals();
+  ui["peripheral-nav"].querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  if (matchMedia("(max-width: 740px)").matches) {
+    ui["peripheral-detail"].scrollIntoView({block:"start"});
+  }
+});
+
+ui["peripheral-detail"].addEventListener("click", event => {
+  const useRoute=event.target.closest("[data-use-route]");
+  if(useRoute) {
+    addPlannerBlock(selectedPeripheral,undefined,useRoute.dataset.useRoute);
+    switchView("planner");
+    focusPlanSelection();
+    return;
+  }
+  if (event.target.closest("[data-add-to-plan]")) {
+    addPlannerBlock(selectedPeripheral);
+    switchView("planner");
+    focusPlanSelection();
+    return;
+  }
+  const group = event.target.closest("[data-route]");
+  if (group) {
+    const current = filterPeripherals(readFilters()).find(result => result.peripheral.key === selectedPeripheral);
+    if (!current) return;
+    const route = group.dataset.route;
+    const entries = current.entries.filter(entry => route === "all" || entry.route === route);
+    mapScope = {
+      label:current.peripheral.label + (route === "all" ? "" : " · " + (routeNames[route] ?? route)),
+      entries, key:selectedPeripheral, query:ui.query.value,
+      positions:new Set(entries.map(entry=>entry.ball.position))
+    };
+    ui.query.value = "";
+    switchView("map");
+    ballButtons.get(selectedBall)?.scrollIntoView({block:"nearest",inline:"nearest"});
+    return;
+  }
+  const button = event.target.closest("[data-jump]");
+  if (!button) return;
+  locateBall(button.dataset.jump);
+});
+
+ui["map-scope"].querySelector("button").addEventListener("click", () => {
+  mapScope = null;
+  renderMap();
+});
+
+function mountMap() {
+  const fragment = document.createDocumentFragment();
+  function axis(text, origin = false) {
+    const element = document.createElement("span");
+    element.className = origin ? "axis origin" : "axis";
+    element.setAttribute("aria-hidden", "true");
+    element.textContent = text;
+    fragment.append(element);
+  }
+  axis("↘", true);
+  for (const column of ballColumns) axis(column);
+  for (const row of ballRows) {
+    axis(row);
+    for (const column of ballColumns) {
+      const position = row + column;
+      const ball = ballByPosition.get(position);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = ["ball-site", ball.gpio?.uses.length ? "used" : ball.gpio ? "gpio" : "",
+        ball.rawName === "NP" ? "np" : "", position === matrixOrigin ? "a1" : ""].filter(Boolean).join(" ");
+      button.dataset.position = position;
+      button.dataset.row = String(ballRows.indexOf(row));
+      button.dataset.column = String(ballColumns.indexOf(column));
+      button.tabIndex = -1;
+      button.setAttribute("aria-label", position + " · " + ball.label + " · " + ball.kind);
+      button.setAttribute("aria-controls", "detail");
+      button.setAttribute("aria-pressed", "false");
+      ballButtons.set(position, button);
+      fragment.append(button);
+    }
+  }
+  ui.matrix.append(fragment);
+}
+
+function setBallSelection(position) {
+  const previous = ballButtons.get(selectedBall ?? matrixOrigin);
+  if (previous) {
+    previous.tabIndex = -1;
+    previous.setAttribute("aria-pressed", "false");
+  }
+  selectedBall = position;
+  const current = ballButtons.get(position);
+  if (current) {
+    current.tabIndex = 0;
+    current.setAttribute("aria-pressed", "true");
+  } else {
+    ballButtons.get(matrixOrigin).tabIndex = 0;
+  }
+}
+
+function renderMap() {
+  const filters = readFilters();
+  const query = ui.query.value.trim().toUpperCase();
+  const exact = ballByPosition.has(query) ? query : "";
+  const isFiltered = Boolean(filters.status || filters.bank || filters.family || filters.terms.length || mapScope);
+  const matches = balls.filter(ball => {
+    if (!isFiltered) return true;
+    if (mapScope && !mapScope.positions.has(ball.position)) return false;
+    if (exact && exact !== ball.position) return false;
+    if (ball.gpio) return matchesPin(ball.gpio,filters);
+    if (filters.family && !familiesAt.get(ball.position)?.has(filters.family)) return false;
+    if (filters.status || filters.bank) return false;
+    return exact || filters.terms.every(term => ball.searchText.includes(term));
+  });
+  const included = new Set(matches.map(ball => ball.position));
+  for (const [position, button] of ballButtons) {
+    button.classList.toggle("dim", isFiltered && !included.has(position));
+    button.tabIndex = -1;
+  }
+  const next = included.has(selectedBall) ? selectedBall :
+    (matches.find(ball => ball.gpio?.uses.length) ?? matches[0])?.position;
+  setBallSelection(next);
+  const gpioCount = matches.filter(ball => ball.gpio).length;
+  ui["map-scope"].hidden = !mapScope;
+  document.getElementById("back-to-group").hidden=!mapScope;
+  if (mapScope) ui["map-scope"].querySelector("span").textContent = "球位标记 · " + mapScope.label;
+  const hits=document.getElementById("map-matches");
+  hits.hidden=!isFiltered || !matches.length;
+  hits.innerHTML=hits.hidden ? "" : matches.map(ball=>'<button type="button" data-hit="'+escapeHtml(ball.position)+'">'+
+    escapeHtml(ball.position+" · "+(matchedSignals(ball,filters)[0]?.[1] ?? ball.label))+'</button>').join("");
+  ui.count.textContent = isFiltered
+    ? "匹配 " + matches.length + " 个位置 · " + gpioCount + " 个 GPIO"
+    : balls.filter(ball=>ball.rawName!=="NP").length+" 个封装引脚 · " + gpioCount + " 个 GPIO · 本板已登记 " + registeredCount + " 个";
+  renderMapDetail();
+}
+
+function referenceDetails(reference, note) {
+  return reference ? '<details><summary>'+escapeHtml(profile.referenceLabel ?? "原厂参考接法")+'</summary><p><code class="mono">' +
+    escapeHtml(reference) + '</code></p>' + (note ? '<p class="hint">' + escapeHtml(note) + '</p>' : "") + '</details>' : "";
+}
+
+function renderMapDetail() {
+  const ball = ballByPosition.get(selectedBall);
+  if (!ball) {
+    ui.detail.innerHTML = '<p class="hint">没有匹配的球位。可以换个关键词，或点击图中的球位查看。</p>';
+    return;
+  }
+  if (ball.gpio) {
+    selected = ball.gpio.id;
+    renderDetail();
+    return;
+  }
+  const signals = ball.signals.length ? ball.signals : [ball.label];
+  ui.detail.innerHTML = '<div class="detail-top"><h2 class="mono">' + escapeHtml(ball.position) +
+    '</h2><span class="badge">' + escapeHtml(ball.kind) + '</span></div>' +
+    (ball.rawName === "NP" ? '<p class="hint ball">原厂 Ball Map 标为 NP，此位置没有焊球。</p>' :
+      '<p class="mono ball">' + escapeHtml(ball.label) + '</p><h3>芯片信号</h3><ul class="signals mono">' +
+      signals.map(signal => '<li>' + signalLink(signal,null,ball) + '</li>').join("") + '</ul>' +
+      referenceDetails(ball.reference, ball.referenceNote));
+}
+
+function showBallTooltip(button) {
+  const ball = ballByPosition.get(button.dataset.position);
+  const tooltip = ui["ball-tooltip"];
+  const info = ball.gpio?.uses.map(use => use[2] || use[1]).join(" / ") || ball.kind;
+  const signals=matchedSignals(ball,readFilters());
+  tooltip.innerHTML = '<b class="mono">' + escapeHtml(ball.position + " · " + ball.label) +
+    '</b><span>' + escapeHtml(info) + '</span>'+signals.map(([cfg,signal])=>
+      '<em>'+escapeHtml(signal+(cfg===null?"":" · CFG "+cfg))+'</em>').join("");
+  tooltip.hidden = false;
+  const anchor = button.getBoundingClientRect();
+  const left = anchor.right + 8 + tooltip.offsetWidth <= innerWidth - 6
+    ? anchor.right + 8 : Math.max(6, anchor.left - 8 - tooltip.offsetWidth);
+  const top = Math.min(anchor.bottom + 4, innerHeight - tooltip.offsetHeight - 6);
+  tooltip.style.left = left + "px";
+  tooltip.style.top = Math.max(6, top) + "px";
+}
+
+function hideBallTooltip() {
+  ui["ball-tooltip"].hidden = true;
+}
+
+function revealDetailOnSmallScreens() {
+  if (matchMedia("(max-width: 740px)").matches) {
+    ui.detail.focus({preventScroll:true});
+    ui.detail.scrollIntoView({block:"start"});
+  }
+}
+
+function switchView(view) {
+  if(!questDesk.permits(view))view="overview";
+  hideBallTooltip();
+  document.getElementById("back-to-group").hidden=true;
+  if(view!=="map" && mapScope) {
+    if(view==="peripheral") ui.query.value=mapScope.query;
+    mapScope=null;
+  }
+  activeView = view;
+  window.scrollTo(0,0);
+  for (const name of ["overview","map","peripheral","planner","list","lab"]) {
+    document.getElementById(name + "-view").setAttribute("aria-pressed", String(view === name));
+  }
+  ui.workspace.hidden = view !== "map" && view !== "list";
+  ui.peripherals.hidden = view !== "peripheral";
+  overview.hidden = view !== "overview";
+  document.getElementById("planner").hidden = view !== "planner";
+  document.getElementById("design-lab").hidden=view!=="lab";
+  document.getElementById("pin-toolbar").hidden = !["map","list","peripheral"].includes(view);
+  ui["map-panel"].hidden = view !== "map";
+  ui.list.hidden = view !== "list";
+  if (view === "map") renderMap();
+  else if (view === "peripheral") renderPeripherals();
+  else if (view === "planner") openPlanner();
+  else if (view === "lab") {ui.count.textContent="";renderLab();}
+  else if (view === "overview") {
+    ui.count.textContent="";
+    renderOverview();
+  }
+  else renderList();
+  refreshFilterBadge();
+}
+
+function readFilters() {
+  return {
+    terms: ui.query.value.trim().split(/\s+/).map(normalize).filter(Boolean),
+    status: ui.status.value,
+    bank: ui.bank.value,
+    family: ui.family.value
+  };
+}
+
+function matchesPin(pin, filters) {
+  if (filters.status && (filters.status === "assigned") !== Boolean(pin.uses.length)) return false;
+  if (filters.bank && bankName(pin.id)!==filters.bank) return false;
+  if (!filters.terms.length && !filters.family) return true;
+  return matchingModes(pin,filters).length>0;
+}
+
+function matchingModes(pin,filters) {
+  const fields=[pin.id,pin.ball].map(normalize);
+  const terms=filters.terms.filter(term=>!fields.some(field=>field.includes(term)));
+  const modes=pin.modes.filter(([cfg,signal,description])=>{
+    if(filters.family && identifyPeripheral(signal,cfg,{})[0]!==filters.family) return false;
+    const uses=pin.uses.filter(use=>use[0]===cfg && use[1]===signal).map(use=>use[2]);
+    const applicable=[signal,"CFG"+cfg,...uses].map(normalize);
+    if(terms.length===1 && !filters.family) applicable.push(normalize(description));
+    return terms.every(term=>applicable.some(value=>value.includes(term)));
+  });
+  if(!modes.length && terms.length===1 && !filters.family &&
+      [pin.reference,pin.referenceNote].some(field=>normalize(field).includes(terms[0]))) {
+    return pin.modes.filter(mode=>mode[1]===pin.id || mode[1]===pin.reference);
+  }
+  return modes;
+}
+
+function matchedSignals(ball,filters) {
+  if(mapScope) return mapScope.entries.filter(entry=>entry.ball===ball).map(entry=>[entry.cfg,entry.signal]);
+  if(!filters.family && !filters.terms.length) return [];
+  if(ball.gpio) return matchingModes(ball.gpio,filters).filter(mode=>mode[1]!==ball.gpio.id);
+  return ball.signals.filter(signal=>
+    (!filters.family || identifyPeripheral(signal,null,ball)[0]===filters.family) &&
+    filters.terms.every(term=>normalize(signal).includes(term))).map(signal=>[null,signal]);
+}
+
+function goToPeripheral(key,signal="") {
+  clearQuery();
+  selectedPeripheral=key;
+  switchView("peripheral");
+  const detail=ui["peripheral-detail"];
+  if(signal){
+    const matched=[...detail.querySelectorAll("tbody tr")].find(row=>row.querySelector("code")?.textContent===signal);
+    matched?.classList.add("match");
+    matched?.scrollIntoView({block:"nearest"});
+  }
+}
+
+function signalLink(signal,cfg,ball) {
+  const key=identifyPeripheral(signal,cfg,ball)[1];
+  if(!peripheralByKey.has(key) || key==="gpio")return escapeHtml(signal);
+  return '<button type="button" class="signal-link" data-interface="'+escapeHtml(key)+'" title="查看外设引脚组">'+
+    escapeHtml(signal)+'</button>';
+}
+
+function locateBall(position,keepFilters=false) {
+  if(!keepFilters) clearQuery();
+  if(activeView!=="map" || !keepFilters) switchView("map");
+  setBallSelection(position);
+  renderMapDetail();
+  const target=ballButtons.get(position);
+  target?.scrollIntoView({block:"nearest",inline:"nearest"});
+  target?.focus({preventScroll:true});
+}
+document.getElementById("map-matches").addEventListener("click",event=>{
+  const hit=event.target.closest("[data-hit]");
+  if(hit) locateBall(hit.dataset.hit,true);
+});
+ui.detail.addEventListener("click",event=>{
+  const button=event.target.closest("[data-interface]");
+  if(button) goToPeripheral(button.dataset.interface,button.textContent);
+  if(event.target.closest("[data-to-map]")) locateBall(byId.get(selected).ball);
+});
+
+function renderList() {
+  const filters = readFilters();
+  const query = ui.query.value.trim().toUpperCase();
+  const exact = ballByPosition.has(query) ? query : "";
+  visible = pins.filter(pin => (!exact || pin.ball === exact) && matchesPin(pin, filters));
+  if (!visible.some(pin => pin.id === selected)) selected = visible[0]?.id;
+  ui.count.textContent = "显示 " + visible.length + " / " + pins.length + " 个 GPIO · 本板已登记 " + registeredCount + " 个";
+  ui.rows.innerHTML = visible.length ? visible.map(pin => {
+    const active = pin.id === selected;
+    const usage = pin.uses.map(use => use[2] || use[1]).join(" / ");
+    const signals = matchedSignals(ballByPosition.get(pin.ball),filters).map(mode=>mode[1]+" (CFG "+mode[0]+")");
+    const context = signals.length ? '<small class="result-context mono">' + escapeHtml(signals.join(" · ")) + '</small>' : "";
+    return '<tr data-pin="' + escapeHtml(pin.id) + '"' + (active ? ' class="selected"' : "") +
+      '><td><button type="button" class="pin-button mono" aria-controls="detail" aria-pressed="' + active + '">' +
+      escapeHtml(pin.id) + '</button>' + context + '</td><td class="mono">' + escapeHtml(pin.ball) + '</td><td>' +
+      (usage ? escapeHtml(usage) : '<span class="badge">未登记</span>') + '</td></tr>';
+  }).join("") : '<tr><td class="empty" colspan="3">没有匹配的引脚。可以更换关键词或清除筛选。</td></tr>';
+  renderDetail(filters);
+}
+
+function renderDetail(filters = readFilters()) {
+  const pin = byId.get(selected);
+  if (!pin) {
+    ui.detail.innerHTML = '<p class="hint">有匹配的引脚时，这里会显示复用和参考接法。</p>';
+    return;
+  }
+  const uses = pin.uses.map(([cfg, signal, description]) =>
+    '<p>' + escapeHtml(description || signal) + ' · <code class="mono">' + escapeHtml(signal) +
+    '</code> · CFG ' + escapeHtml(cfg) + '</p>').join("");
+  const notes = pin.modes.some(mode => mode[2].includes("CFG 记录不一致"))
+    ? '<p class="note">原厂两页的 CFG 记录不一致，建议核对后再使用。</p>' : "";
+  const highlighted=matchedSignals(ballByPosition.get(pin.ball),filters);
+  const modes = pin.modes.map(mode => {
+    const [cfg, signal, description] = mode;
+    const current = pin.uses.some(use => use[0] === cfg && use[1] === signal);
+    const rowClass = [current && "current", highlighted.some(item=>item[1]===signal && item[0]===cfg) && "matched"].filter(Boolean).join(" ");
+    return '<tr class="' + rowClass + '"><td class="mono">' + escapeHtml(cfg) +
+      '</td><td class="mono">' + signalLink(signal,cfg,ballByPosition.get(pin.ball)) + '</td><td>' +
+      escapeHtml(description || "—") + (current ? ' <span class="badge assigned">本板</span>' : "") + '</td></tr>';
+  }).join("");
+  ui.detail.innerHTML =
+    '<div class="detail-top"><h2 class="mono">' + escapeHtml(pin.id) + '</h2><span class="badge' +
+    (uses ? ' assigned">已登记' : '">未登记') + '</span></div><p class="hint ball">BGA 球位 <code class="mono">' +
+    escapeHtml(pin.ball) + '</code> '+(activeView==="list"?'<button type="button" class="link-button" data-to-map>在封装图定位</button>':'')+'</p><div class="card"><h3>本板用途</h3>' +
+    (uses || '<p class="hint">项目分配表暂无记录。</p>') + pinPlanDetail(pin) + '</div><h3>芯片复用</h3>' + notes +
+    '<table aria-label="芯片复用功能"><thead><tr><th scope="col">CFG</th><th scope="col">信号</th><th scope="col">功能</th></tr></thead><tbody>' +
+    modes + '</tbody></table>' + referenceDetails(pin.reference, pin.referenceNote);
+}
+
+function updateFilters() {
+  mapScope=null;
+  refreshFilterBadge();
+  ui.list.scrollTop = 0;
+  if (activeView === "map") {
+    hideBallTooltip();
+    renderMap();
+  } else if (activeView === "peripheral") renderPeripherals();
+  else if (activeView === "planner") openPlanner();
+  else renderList();
+}
+
+ui["map-view"].addEventListener("click", () => switchView("map"));
+document.getElementById("back-to-group").addEventListener("click",()=>switchView("peripheral"));
+document.getElementById("overview-view").addEventListener("click", () => switchView("overview"));
+ui["peripheral-view"].addEventListener("click", () => switchView("peripheral"));
+document.getElementById("planner-view").addEventListener("click", () => switchView("planner"));
+ui["list-view"].addEventListener("click", () => switchView("list"));
+// Highlight the row and column under the pointer without redrawing the package.
+let tracked=[];
+function trackPosition(button) {
+  for(const element of tracked)element.classList.remove("tracking");
+  tracked=[];
+  if(!button)return;
+  const stride=ballColumns.length+1;
+  const row=Number(button.dataset.row)+1;
+  const column=Number(button.dataset.column)+1;
+  for(let i=0;i<stride;i++)tracked.push(ui.matrix.children[row*stride+i]);
+  for(let i=0;i<=ballRows.length;i++)tracked.push(ui.matrix.children[i*stride+column]);
+  for(const element of tracked)element.classList.add("tracking");
+}
+ui.matrix.addEventListener("pointerover", event => {
+  const button = event.target.closest(".ball-site");
+  if (button && event.pointerType !== "touch") {
+    trackPosition(button);
+    showBallTooltip(button);
+  }
+});
+ui.matrix.addEventListener("pointerout", ()=>{
+  trackPosition(null);
+  hideBallTooltip();
+});
+ui.matrix.addEventListener("focusin", event => {
+  if (event.target.matches(".ball-site") && event.target.matches(":focus-visible")) showBallTooltip(event.target);
+});
+ui.matrix.addEventListener("focusout", hideBallTooltip);
+window.addEventListener("scroll", hideBallTooltip, {capture:true, passive:true});
+window.addEventListener("resize", hideBallTooltip);
+ui.matrix.addEventListener("click", event => {
+  const button = event.target.closest(".ball-site");
+  if (!button) return;
+  hideBallTooltip();
+  setBallSelection(button.dataset.position);
+  renderMapDetail();
+  revealDetailOnSmallScreens();
+});
+ui.matrix.addEventListener("keydown", event => {
+  const offsets = {ArrowLeft:[0,-1], ArrowRight:[0,1], ArrowUp:[-1,0], ArrowDown:[1,0]};
+  if (event.key === "Escape") hideBallTooltip();
+  const offset = offsets[event.key];
+  const position = event.target.dataset.position;
+  if (!offset || !position) return;
+  const nextRow = ballRows[Number(event.target.dataset.row) + offset[0]];
+  const nextColumn = ballColumns[Number(event.target.dataset.column) + offset[1]];
+  const next = nextRow!=null && nextColumn!=null ? ballButtons.get(String(nextRow)+nextColumn) : null;
+  event.preventDefault();
+  next?.focus();
+});
+ui.query.addEventListener("input", updateFilters);
+for (const control of [ui.status, ui.bank, ui.family]) control.addEventListener("change", updateFilters);
+ui.reset.addEventListener("click", () => {
+  for (const control of [ui.query, ui.status, ui.bank, ui.family]) control.value = "";
+  mapScope = null;
+  selected = pins.find(pin => pin.uses.length)?.id ?? pins[0]?.id;
+  setBallSelection(byId.get(selected)?.ball);
+  updateFilters();
+  ui.query.focus();
+});
+ui.rows.addEventListener("click", event => {
+  const button = event.target.closest(".pin-button");
+  if (!button) return;
+  const currentRow = button.closest("tr");
+  const previousRow = ui.rows.querySelector(".selected");
+  if (previousRow && previousRow !== currentRow) {
+    previousRow.classList.remove("selected");
+    previousRow.querySelector("button").setAttribute("aria-pressed", "false");
+  }
+  selected = currentRow.dataset.pin;
+  setBallSelection(byId.get(selected)?.ball);
+  currentRow.classList.add("selected");
+  button.setAttribute("aria-pressed", "true");
+  renderDetail();
+  revealDetailOnSmallScreens();
+});
+mountMap();
+</script>
+<script>
+"use strict";
+const planUi = Object.fromEntries(["v5","clear","tidy","save","open","png","file","message","custom",
+  "library-query","library","viewport","stage","surface","lines","chip","center","nodes","editor","report","report-summary",
+  "report-content"].map(name=>[name,document.getElementById("plan-"+name)]));
+const planStorageKey = profile.storageKey ?? profile.slug+"-board-plan-v1";
+/* PLAN_DIAGRAM */
+const preset=profile.preset;
+planUi.v5.hidden=!preset?.blocks.length;
+if (preset) planUi.v5.textContent="载入"+preset.title;
+const coord = (value, max) => Math.round(Math.min(max,Math.max(0,value)));
+const entryKey = entry => [entry.ball.position,entry.cfg,entry.signal].join("/");
+let planBlocks = [];
+let headerAssignments={},ioLevels={},reviewMarks={};
+let planSelected = null;
+let planReady = false;
+let planScale = 1;
+let planSequence = 0;
+let planStatus = "";
+let planDrag = null;
+let manualScale=null;
+let planPan=null;
+const undoStack=[],redoStack=[];
+let previousPlan="";
+let lastRename="";
+
+function planRoutes(key) {
+  return [...new Set(peripheralByKey.get(key).entries.map(entry=>entry.route))]
+    .filter(route=>!(route in routeNames)).sort(collator.compare);
+}
+
+function plannedEntries(link) {
+  return peripheralByKey.get(link.key).entries.filter(entry=>entry.route === link.route ||
+    entry.route === "common" || entry.route === "dedicated" || entry.route === "gpio");
+}
+
+function selectedEntries(link) {
+  return plannedEntries(link).filter(entry=>link.key === "gpio" ? link.picked.includes(entryKey(entry)) :
+    !link.excluded.includes(entryKey(entry)));
+}
+
+function makePlanLink(key, route = "") {
+  return {key,route:planRoutes(key).includes(route) ? route : "",excluded:[],picked:[]};
+}
+
+function newPlanBlock(title, links, point) {
+  return {id:"block-"+(++planSequence),title,links,x:point.x,y:point.y,parent:null};
+}
+
+function makePresetPlan() {
+  const blocks=(preset?.blocks ?? []).map(({title,links:resources})=>{
+    const links=resources.filter(item=>peripheralByKey.has(item.key)).map(item=>makePlanLink(item.key,item.route));
+    return newPlanBlock(title,links,{x:0,y:0});
+  });
+  return arrangeBlocks(blocks);
+}
+
+function parsePlan(data) {
+  if (!data || data.version !== 1 || data.chip!==profile.chip || !Array.isArray(data.blocks) || data.blocks.length>planLimit) {
+    throw new Error("需要同一芯片工作台导出的规划 JSON。");
+  }
+  const legacy=!data.diagramLayout;
+  const blocks=data.blocks.map(raw=>{
+    if (!raw || typeof raw.title!=="string" || !Number.isFinite(raw.x) || !Number.isFinite(raw.y) ||
+        !Array.isArray(raw.links) || raw.links.length>peripheralByKey.size) throw new Error("JSON 中有无效的功能块。");
+    const links=raw.links.map(value=>{
+      if (!value || !peripheralByKey.has(value.key) || !Array.isArray(value.excluded) ||
+          !Array.isArray(value.picked)) throw new Error("JSON 中有无法识别的外设绑定。");
+      const link=makePlanLink(value.key,value.route);
+      if(typeof value.target==="string" && levelChoices().includes(value.target))link.target=value.target;
+      const keys=new Set(peripheralByKey.get(link.key).entries.map(entryKey));
+      link.excluded=[...new Set(value.excluded.filter(item=>keys.has(item)))];
+      link.picked=[...new Set(value.picked.filter(item=>keys.has(item)))];
+      return link;
+    });
+    const block=newPlanBlock(raw.title.trim().slice(0,48) || "功能块",links,{x:0,y:0});
+    if(raw.locked===true)block.locked=true;
+    if(raw.header===true && profile.headerLab)block.header=true;
+    if(raw.standalone===true && !links.length)block.standalone=true;
+    if(legacy || raw.compact===true)block.compact=true;
+    block.x=coord(raw.x,canvasWidth-blockWidth(block));
+    block.y=coord(raw.y,maxPlanHeight-blockHeight(block));
+    return block;
+  });
+  const ids=new Map(data.blocks.map((raw,index)=>[raw.id,blocks[index].id]));
+  data.blocks.forEach((raw,index)=>{
+    const parent=ids.get(raw.parent);
+    if (parent && allowedPlanParent(blocks[index].id,parent,blocks)) blocks[index].parent=parent;
+  });
+  return legacy && blocks.every(legacySlot) ? arrangeBlocks(blocks) : blocks;
+}
+
+function planData() {
+  return {version:1,chip:profile.chip,diagramLayout:"paired",chipPosition,blocks:planBlocks,headerAssignments,ioLevels,reviewMarks};
+}
+function readPlan(text) {
+  const data=JSON.parse(text);
+  return {blocks:parsePlan(data),position:readChipPosition(data.chipPosition),...parseLabData(data)};
+}
+
+function persistPlan(renameId="",priorLabs=null) {
+  const snapshot=JSON.stringify(planData());
+  if(previousPlan && (previousPlan!==snapshot || priorLabs)) {
+    if(priorLabs)undoStack.push({plan:previousPlan,labs:priorLabs});
+    else if(!renameId || lastRename!==renameId)undoStack.push(previousPlan);
+    if(undoStack.length>60) undoStack.shift();
+    redoStack.length=0;
+  }
+  lastRename=renameId;
+  previousPlan=snapshot;
+  writePlan(snapshot);
+}
+function writePlan(snapshot) {
+  try {
+    questDesk.write(planStorageKey,snapshot);
+  } catch {
+    planStatus="浏览器未启用本地保存，可导出 JSON 保留规划。";
+  }
+}
+
+function ensurePlan() {
+  if (planReady) return;
+  planReady=true;
+  try {
+    const stored=localStorage.getItem(planStorageKey);
+    if(stored) ({blocks:planBlocks,position:chipPosition,headerAssignments,ioLevels,reviewMarks}=readPlan(stored));
+    else planBlocks=makePresetPlan();
+  } catch {
+    planBlocks=makePresetPlan();
+    planStatus="未能读取本地规划，已打开工作台默认框图。";
+  }
+  planSelected=planBlocks[0]?.id ?? null;
+  previousPlan=JSON.stringify(planData());
+}
+
+function restoreEdit(from,to) {
+  if(!from.length || planDrag) return;
+  const edit=from.pop();
+  if(typeof edit==="string"){
+    to.push(previousPlan);
+    previousPlan=edit;
+  }else{
+    to.push({plan:previousPlan,labs:questLabSnapshot()});
+    previousPlan=edit.plan;
+    questLabRestore(edit.labs);
+  }
+  lastRename="";
+  ({blocks:planBlocks,chipPosition,headerAssignments,ioLevels,reviewMarks}=JSON.parse(previousPlan));
+  if(!currentPlanBlock())planSelected=planBlocks.at(-1)?.id ?? null;
+  planStatus="";
+  writePlan(previousPlan);
+  if(activeView==="lab")renderLab();
+  else renderPlan();
+}
+document.getElementById("plan-undo").addEventListener("click",()=>restoreEdit(undoStack,redoStack));
+document.getElementById("plan-redo").addEventListener("click",()=>restoreEdit(redoStack,undoStack));
+document.addEventListener("keydown",event=>{
+  if(document.querySelector("dialog[open]") || !(activeView==="planner" || activeView==="lab" && ["mux","header","review","allocation","versions"].includes(labTab)) ||
+      !(event.ctrlKey || event.metaKey) || event.target.matches("input,textarea,select"))return;
+  const key=event.key.toLowerCase();
+  if(key!=="z" && key!=="y")return;
+  event.preventDefault();
+  if(key==="y" || event.shiftKey) restoreEdit(redoStack,undoStack);
+  else restoreEdit(undoStack,redoStack);
+});
+
+function addPlannerBlock(key,point,route="") {
+  ensurePlan();
+  if (planBlocks.length>=planLimit) {
+    planStatus="当前框图已达到 "+planLimit+" 个功能块。";
+    planUi.message.textContent=planStatus;
+    return;
+  }
+  const source=peripheralByKey.get(key);
+  const block=newPlanBlock(source?.label ?? "自定义功能块",source?[makePlanLink(key,route)]:[],point ?? nextPosition());
+  planBlocks.push(block);
+  planSelected=block.id;
+  planStatus="";
+  persistPlan();
+  if (activeView==="planner") {
+    renderPlan();
+    focusPlanSelection();
+  }
+}
+
+function lineConflicts(rows) {
+  if (rows.length<2) return false;
+  const [{entry:first,link}]=rows;
+  const sharedBus = /^I2C\d+$/.test(link.key) ||
+    /^SPI\d+$/.test(link.key) && /_(CLK|MOSI|MISO)_/.test(first.signal);
+  return !sharedBus || rows.some(row=>row.link.key!==link.key || row.entry.cfg!==first.cfg ||
+    row.entry.signal!==first.signal);
+}
+
+function allowedPlanParent(child,parent,blocks=planBlocks) {
+  let cursor=parent;
+  while (cursor) {
+    if (cursor===child) return false;
+    cursor=blocks.find(block=>block.id===cursor)?.parent;
+  }
+  return true;
+}
+
+function needsAssignment(block) {
+  if(isHeaderBlock(block) && !block.links.length && !block.standalone)
+    return profile.headerLab.pins.some(p=>!p.fixed && !p.reserved && !headerAssignments[p.number]);
+  return (!block.links.length && !block.parent && !block.standalone) || block.links.some(link=>
+    !selectedEntries(link).length || (planRoutes(link.key).length && !link.route));
+}
+
+function analyzePlan() {
+  const assignments=[], usesByBall=new Map(), routeByPeripheral=new Map(), issues=[], affected=new Set(), byBlock=new Map();
+  const addIssue=(message,blocks)=>{
+    issues.push(message);
+    for (const block of blocks) {
+      affected.add(block.id);
+      if(!byBlock.has(block.id)) byBlock.set(block.id,new Set());
+      byBlock.get(block.id).add(message);
+    }
+  };
+  let pending=0;
+  for (const block of planBlocks) {
+    if (needsAssignment(block)) pending++;
+    for (const link of block.links) {
+      if (link.route) {
+        if (!routeByPeripheral.has(link.key)) routeByPeripheral.set(link.key,[]);
+        routeByPeripheral.get(link.key).push({block,route:link.route});
+      }
+      for (const entry of selectedEntries(link)) {
+        const record={block,link,entry};
+        assignments.push(record);
+        if (!usesByBall.has(entry.ball.position)) usesByBall.set(entry.ball.position,[]);
+        usesByBall.get(entry.ball.position).push(record);
+      }
+    }
+  }
+  for (const [position,rows] of usesByBall) {
+    if (lineConflicts(rows)) {
+      addIssue(position+" 同时用于 "+rows.map(({block,entry})=>block.title+" / "+entry.signal).join("、"),
+        rows.map(row=>row.block));
+    }
+    for (const {block,entry} of rows) {
+      const project=entry.ball.gpio?.uses ?? [];
+      if (project.length && !project.some(use=>use[0]===entry.cfg && use[1]===entry.signal)) {
+        addIssue(position+" 的 "+entry.signal+" 与项目已登记用途 "+project.map(use=>use[2] || use[1]).join("、")+" 重叠",[block]);
+      }
+    }
+  }
+  for (const [key,records] of routeByPeripheral) {
+    if (new Set(records.map(record=>record.route)).size>1) {
+      addIssue(key+" 同时选择 "+[...new Set(records.map(record=>record.route))].join(" 和 ")+"，请核对整组复用设置。",
+        records.map(record=>record.block));
+    }
+  }
+  checkExtraConnections(assignments,addIssue);
+  if(profile.resourceLab)questResources.conflicts(planBlocks,addIssue);
+  return {assignments,issues,affected,pending,byBlock,ballCount:usesByBall.size};
+}
+
+function planSubtitle(block) {
+  if (!block.links.length) {
+    const parent=planBlocks.find(item=>item.id===block.parent);
+    return parent ? "连接到 "+parent.title : "待绑定外设";
+  }
+  return block.links.map(link=>peripheralByKey.get(link.key).label+
+    (link.route?" "+link.route:planRoutes(link.key).length?" 待选组":"")).join(" / ");
+}
+
+// Pan in screen pixels. Use native scroll where possible, then translate the
+// surface for the remaining distance, including when the whole diagram fits.
+function surfaceOffset() {
+  return planPan ?? {x:Math.max(0,(planUi.viewport.clientWidth-canvasWidth*planScale)/2),y:0};
+}
+function planOrigin() {
+  const {x,y}=surfaceOffset();
+  return {x:x-planUi.viewport.scrollLeft,y:y-planUi.viewport.scrollTop};
+}
+function positionPlanSurface() {
+  const {x,y}=surfaceOffset();
+  planUi.surface.style.transform="translate("+x+"px,"+y+"px) scale("+planScale+")";
+}
+function panPlanTo(x,y) {
+  const view=planUi.viewport;
+  const clamp=(value,size,available)=>{
+    const visible=Math.min(96,size/2,available/2);
+    return Math.max(visible-size,Math.min(available-visible,value));
+  };
+  x=clamp(x,canvasWidth*planScale,view.clientWidth);
+  y=clamp(y,canvasHeight*planScale,view.clientHeight);
+  view.scrollLeft=-x;
+  view.scrollTop=-y;
+  planPan={x:x+view.scrollLeft,y:y+view.scrollTop};
+  positionPlanSurface();
+}
+function scalePlan() {
+  if (document.getElementById("planner").hidden) return;
+  const view=planUi.viewport;
+  const origin=planPan && planOrigin();
+  const oldScale=planScale,oldWidth=view.clientWidth,oldHeight=view.clientHeight;
+  const fitting=manualScale===null || manualScale==="fit";
+  planUi.viewport.classList.toggle("fit-plan",fitting);
+  const fit=(planUi.viewport.clientWidth-1)/canvasWidth;
+  planScale=fitting ? Math.min(fit,1.5) : manualScale;
+  document.getElementById("plan-zoom").value=Math.round(planScale*100)+"%";
+  planUi.stage.style.width=canvasWidth*planScale+"px";
+  planUi.stage.style.height=canvasHeight*planScale+"px";
+  planUi.surface.style.height=canvasHeight+"px";
+  if(origin) {
+    const ratio=planScale/oldScale;
+    if(ratio===1)panPlanTo(origin.x,origin.y);
+    else panPlanTo(view.clientWidth/2+(origin.x-oldWidth/2)*ratio,view.clientHeight/2+(origin.y-oldHeight/2)*ratio);
+  } else {
+    if(fitting)view.scrollTo(0,0);
+    positionPlanSurface();
+  }
+}
+
+function revealPlanItem(node) {
+  if(!node)return;
+  if(planPan) {
+    const view=planUi.viewport;
+    const frame=view.getBoundingClientRect(),box=node.getBoundingClientRect();
+    const left=frame.left+view.clientLeft,top=frame.top+view.clientTop;
+    const {x,y}=planOrigin();
+    const shift=(start,end,size)=>start<0 ? -start : Math.min(0,size-end);
+    panPlanTo(x+shift(box.left-left,box.right-left,view.clientWidth),
+      y+shift(box.top-top,box.bottom-top,view.clientHeight));
+  }
+  node.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function focusPlanSelection() {
+  revealPlanItem(planUi.nodes.querySelector('[aria-pressed="true"]'));
+  if(matchMedia("(max-width:1100px)").matches && !planUi.editor.closest(".expanded")) planUi.editor.scrollIntoView({block:"nearest"});
+  planUi.editor.scrollTop=0;
+}
+function zoomPlan(amount) {
+  if(!amount)planPan=null;
+  manualScale=amount ? Math.max(.35,Math.min(1.8,planScale+amount)) : "fit";
+  scalePlan();
+  if(!planPan)revealPlanItem(planUi.nodes.querySelector('[aria-pressed="true"]'));
+}
+document.getElementById("plan-fit").addEventListener("click",()=>zoomPlan(0));
+document.getElementById("plan-zoom-in").addEventListener("click",()=>zoomPlan(.15));
+document.getElementById("plan-zoom-out").addEventListener("click",()=>zoomPlan(-.15));
+document.getElementById("show-issues").addEventListener("click",()=>{
+  planUi.report.open=true;
+  planUi.report.scrollIntoView({block:"start"});
+});
+
+const expandPlan=document.getElementById("plan-expand");
+function showExpandedPlan(expanded) {
+  document.getElementById("planner").classList.toggle("expanded",expanded);
+  expandPlan.textContent=expanded?"返回编辑":"大图模式";
+  expandPlan.setAttribute("aria-pressed",String(expanded));
+  manualScale=null;
+  planPan=null;
+  scalePlan();
+  if(expanded) expandPlan.scrollIntoView({block:"start"});
+}
+expandPlan.addEventListener("click",()=>showExpandedPlan(expandPlan.getAttribute("aria-pressed")!=="true"));
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && activeView==="planner" && !document.querySelector("dialog[open]") &&
+      expandPlan.getAttribute("aria-pressed")==="true") showExpandedPlan(false);
+});
+
+function renderPlanLibrary() {
+  const text=normalize(planUi["library-query"].value);
+  planUi.library.innerHTML=categories.map(([id,label],index)=>{
+    const items=peripherals.filter(item=>item.category===id && normalize(item.key+" "+item.label).includes(text));
+    if (!items.length) return "";
+    return '<details'+(text||index===0?' open':'')+'><summary>'+escapeHtml(label)+'</summary>'+
+      items.map(item=>'<button type="button" draggable="true" data-library-key="'+escapeHtml(item.key)+'">'+
+      escapeHtml(item.label)+'</button>').join("")+'</details>';
+  }).join("") || '<p class="hint">没有匹配的外设。</p>';
+}
+
+function renderPlanEditor() {
+  const block=planBlocks.find(candidate=>candidate.id===planSelected);
+  if (!block) {
+    planUi.editor.innerHTML='<h2>功能块</h2><p class="hint">'+(questDesk.ready?"从外设库添加功能块":"添加自定义功能块")+'，或在图中选择已有功能块。</p>';
+    return;
+  }
+  const attached=new Set(block.links.map(link=>link.key));
+  const options=categories.map(([id,label])=>{
+    const items=peripherals.filter(item=>item.category===id && !attached.has(item.key));
+    return items.length ? '<optgroup label="'+escapeHtml(label)+'">'+items.map(item=>
+      '<option value="'+escapeHtml(item.key)+'">'+escapeHtml(item.label)+'</option>').join("")+'</optgroup>' : "";
+  }).join("");
+  const links=block.links.map((link,index)=>{
+    const routes=planRoutes(link.key);
+    const select=routes.length ? '<label>复用组<select data-select-route="'+index+'"><option value="">待选组</option>'+
+      routes.map(route=>'<option'+(route===link.route?" selected":"")+'>'+escapeHtml(route)+'</option>').join("")+'</select></label>' : "";
+    const entries=plannedEntries(link);
+    const active=new Set(selectedEntries(link).map(entryKey));
+    const choices=entries.map(entry=>{
+      const key=entryKey(entry);
+      return '<label><input type="checkbox" data-pick-link="'+index+'" value="'+escapeHtml(key)+'"'+
+        (active.has(key)?" checked":"")+'><span><b class="mono">'+escapeHtml(entry.ball.position)+'</b> '+
+        escapeHtml(entry.signal)+(entry.cfg===null?"":" · CFG "+entry.cfg)+'</span></label>';
+    }).join("");
+    return '<div class="plan-link"><div class="plan-link-head"><strong>'+escapeHtml(peripheralByKey.get(link.key).label)+
+      '</strong><button type="button" data-remove-link="'+index+'">移除绑定</button></div>'+select+
+      (entries.length?'<details data-pin-details="'+index+'"'+(link.key==="gpio"?" open":"")+'><summary>'+
+        active.size+' / '+entries.length+' 条信号已选</summary><div class="plan-pin-options">'+choices+'</div></details>':"")+'</div>';
+  }).join("");
+  const parents=planBlocks.filter(item=>allowedPlanParent(block.id,item.id)).map(item=>
+    '<option value="'+item.id+'"'+(item.id===block.parent?" selected":"")+'>'+escapeHtml(item.title)+'</option>').join("");
+  planUi.editor.innerHTML='<button type="button" id="plan-back">↑ 返回画布</button><h2>功能块设置</h2><div id="selected-issues" role="status"></div><label>功能块名称<input id="plan-title" maxlength="48" value="'+
+    escapeHtml(block.title)+'"></label><label>框图连接到<select id="plan-parent"><option value="">'+escapeHtml(profile.chip)+'</option>'+
+    parents+'</select></label>'+(questDesk.ready?'<h3>外设与引脚</h3>'+links+
+    '<label>绑定外设<select id="plan-bind"><option value="">选择外设，可添加多个</option>'+options+
+    '</select></label>':'<p class="hint">添加芯片资料后可绑定外设与引脚。</p>')+'<button type="button" id="plan-remove">删除功能块</button>';
+  if(questDesk.ready)planEditorTools(block);
+}
+
+function renderPlanReport(analysis) {
+  planUi["report-summary"].textContent="引脚占用与冲突 · "+analysis.ballCount+" 个球位 · "+analysis.issues.length+" 项冲突";
+  const issues=analysis.issues.length ? '<ul>'+analysis.issues.map(issue=>'<li>'+escapeHtml(issue)+'</li>').join("")+'</ul>' :
+    '<p class="hint">当前已选信号未发现球位或 M 组选用冲突。</p>';
+  const rows=analysis.assignments.map(({block,entry})=>'<tr><td>'+escapeHtml(block.title)+'</td><td class="mono">'+
+    escapeHtml(entry.signal)+'</td><td class="mono">'+escapeHtml(entry.ball.gpio?.id ?? "—")+
+    '</td><td><button type="button" class="pin-button mono" data-plan-ball="'+escapeHtml(entry.ball.position)+'">'+
+    escapeHtml(entry.ball.position)+'</button></td><td class="mono">'+escapeHtml(entry.cfg ?? "—")+'</td></tr>').join("");
+  planUi["report-content"].innerHTML=issues+
+    '<p class="hint">表中列出框图信号，冲突检查也考虑排针、项目登记和已填写的直接连接电平。共享 PHY、必要信号和实际接法仍需复核。</p>'+
+    (rows?'<div class="report-table"><table aria-label="已规划引脚"><thead><tr><th scope="col">功能块</th><th scope="col">信号</th>'+
+      '<th scope="col">GPIO</th><th scope="col">球位</th><th scope="col">CFG</th></tr></thead><tbody>'+rows+'</tbody></table></div>':"");
+}
+
+function renderPlan(keepEditor=false) {
+  canvasHeight=Math.max(baseHeight,chipPosition ? chipPosition.y+chipHeight+chipMargin : 0,
+    ...planBlocks.map(block=>block.y+blockHeight(block)+22));
+  if(planUi.lines.height!==canvasHeight*2)planUi.lines.height=canvasHeight*2;
+  scalePlan();
+  const analysis=analyzePlan();
+  document.getElementById("plan-undo").disabled=!undoStack.length;
+  document.getElementById("plan-redo").disabled=!redoStack.length;
+  const issueButton=document.getElementById("show-issues");
+  issueButton.textContent=analysis.issues.length?"查看 "+analysis.issues.length+" 项冲突":"查看引脚占用";
+  issueButton.dataset.problem=String(Boolean(analysis.issues.length));
+  ui.count.textContent=planBlocks.length+" 个功能块 · "+(questDesk.ready?analysis.pending+" 个待分配 · "+analysis.issues.length+" 项冲突":"草图模式 · 暂无引脚数据");
+  planUi.message.textContent=planStatus;
+  planUi.nodes.innerHTML=planBlocks.map(block=>{
+    const state=analysis.affected.has(block.id)?"冲突":needsAssignment(block)?"待分配":"已分配";
+    const {label,subtitle}=nodeLabels(block);
+    return '<button type="button" class="plan-node'+(block.compact?' compact':'')+
+      '" data-plan-id="'+block.id+'" aria-pressed="'+(block.id===planSelected)+
+      '" style="left:'+block.x+'px;top:'+block.y+'px;width:'+blockWidth(block)+'px;height:'+blockHeight(block)+'px"'+
+      ' title="'+escapeHtml(label+" · "+subtitle+" · "+state)+'" aria-label="'+escapeHtml(label+" · "+subtitle+" · "+state)+
+      '"><strong>'+escapeHtml(label)+'</strong><span>'+escapeHtml(subtitle)+'</span></button>';
+  }).join("");
+  const labels=[...planUi.nodes.querySelectorAll("strong,span")];
+  const long=labels.filter(label=>label.scrollWidth>label.clientWidth);
+  for(const label of long)label.classList.add("long-label");
+  redrawPlanWires(analysis);
+  if (!keepEditor) renderPlanEditor();
+  const issueBox=document.getElementById("selected-issues");
+  if(issueBox){
+    const conflicts=[...(analysis.byBlock.get(planSelected)??[])];
+    issueBox.innerHTML=conflicts.length?'<div class="plan-warning">'+escapeHtml(conflicts[0])+
+      (conflicts.length>1?'（共 '+conflicts.length+' 项）':'')+'</div>':"";
+  }
+  renderPlanReport(analysis);
+}
+
+function openPlanner() {
+  ensurePlan();
+  if(expandPlan.getAttribute("aria-pressed")==="true") showExpandedPlan(false);
+  renderPlanLibrary();
+  renderPlan();
+  scalePlan();
+}
+
+function currentPlanBlock() {
+  return planBlocks.find(block=>block.id===planSelected);
+}
+
+function selectPlanBlock(id,focus=false) {
+  planSelected=id;
+  renderPlan();
+  if (focus) planUi.nodes.querySelector('[data-plan-id="'+id+'"]')?.focus({preventScroll:true});
+}
+
+const planResize=new ResizeObserver(scalePlan);
+planResize.observe(planUi.viewport);
+planUi["library-query"].addEventListener("input",renderPlanLibrary);
+planUi.custom.addEventListener("click",()=>addPlannerBlock());
+planUi.library.addEventListener("click",event=>{
+  const item=event.target.closest("[data-library-key]");
+  if (item) addPlannerBlock(item.dataset.libraryKey);
+});
+planUi.library.addEventListener("dragstart",event=>{
+  const item=event.target.closest("[data-library-key]");
+  if (!item) return;
+  event.dataTransfer.effectAllowed="copy";
+  event.dataTransfer.setData("application/x-rk3568-peripheral",item.dataset.libraryKey);
+});
+planUi.viewport.addEventListener("dragover",event=>{
+  if (!event.dataTransfer.types.includes("application/x-rk3568-peripheral")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect="copy";
+});
+planUi.viewport.addEventListener("drop",event=>{
+  const key=event.dataTransfer.getData("application/x-rk3568-peripheral");
+  if (!peripheralByKey.has(key)) return;
+  event.preventDefault();
+  const rect=planUi.surface.getBoundingClientRect();
+  addPlannerBlock(key,{
+    x:coord((event.clientX-rect.left)/planScale-cardWidth/2,canvasWidth-cardWidth),
+    y:coord((event.clientY-rect.top)/planScale-cardHeight/2,canvasHeight-cardHeight)
+  });
+});
+planUi.nodes.addEventListener("click",event=>{
+  const node=event.target.closest("[data-plan-id]");
+  if (node) {
+    selectPlanBlock(node.dataset.planId,true);
+    focusPlanSelection();
+  }
+});
+planUi.viewport.addEventListener("pointerdown",event=>{
+  if(event.button!==0 || planDrag || !event.isPrimary)return;
+  const node=event.target.closest("#plan-chip,[data-plan-id]");
+  if(!node) {
+    const view=planUi.viewport;
+    const frame=view.getBoundingClientRect();
+    const x=event.clientX-frame.left-view.clientLeft,y=event.clientY-frame.top-view.clientTop;
+    if(x<0 || y<0 || x>=view.clientWidth || y>=view.clientHeight)return;
+    event.preventDefault();
+    planDrag={id:event.pointerId,x:event.clientX,y:event.clientY,origin:planOrigin(),wasPanned:!!planPan,moved:false};
+    view.setPointerCapture(event.pointerId);
+    view.classList.add("panning");
+    return;
+  }
+  const block=node===planUi.chip ? null : planBlocks.find(item=>item.id===node.dataset.planId);
+  const box=block ? boxFor(block) : chipBox();
+  const rect=planUi.surface.getBoundingClientRect();
+  planDrag={id:event.pointerId,node,block,box,originalChip:chipPosition,moved:false,
+    x:event.clientX,y:event.clientY,analysis:analyzePlan(),
+    grabX:(event.clientX-rect.left)/planScale-box.x,grabY:(event.clientY-rect.top)/planScale-box.y};
+  node.setPointerCapture(event.pointerId);
+});
+planUi.viewport.addEventListener("pointermove",event=>{
+  const drag=planDrag;
+  if (!drag || drag.id!==event.pointerId) return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if (!drag.moved && Math.hypot(dx,dy)<5) return;
+  drag.moved=true;
+  if(drag.origin) {
+    panPlanTo(drag.origin.x+dx,drag.origin.y+dy);
+    return;
+  }
+  const rect=planUi.surface.getBoundingClientRect();
+  const x=(event.clientX-rect.left)/planScale-drag.grabX;
+  const y=(event.clientY-rect.top)/planScale-drag.grabY;
+  if(drag.block) {
+    drag.block.x=coord(x,canvasWidth-drag.box.width);
+    drag.block.y=coord(y,canvasHeight-drag.box.height);
+    drag.node.style.left=drag.block.x+"px";
+    drag.node.style.top=drag.block.y+"px";
+  } else {
+    chipPosition=boundChip(x,y);
+  }
+  redrawPlanWires(drag.analysis);
+});
+function stopPlanDrag(event) {
+  if (!planDrag || planDrag.id!==event.pointerId) return;
+  const drag=planDrag;
+  planDrag=null;
+  if(drag.origin) {
+    planUi.viewport.classList.remove("panning");
+    if(drag.moved && event.type!=="pointerup") {
+      panPlanTo(drag.origin.x,drag.origin.y);
+      if(!drag.wasPanned)planPan=null;
+    }
+    return;
+  }
+  if(!drag.moved)return;
+  if(event.type!=="pointerup") {
+    if(drag.block)Object.assign(drag.block,{x:drag.box.x,y:drag.box.y});
+    else chipPosition=drag.originalChip;
+    renderPlan(true);
+    return;
+  }
+  if(!drag.block && chipPosition.x===drag.box.x && chipPosition.y===drag.box.y)chipPosition=drag.originalChip;
+  persistPlan();
+  if(drag.block)selectPlanBlock(drag.block.id,true);
+  else renderPlan(true);
+}
+for(const type of ["pointerup","pointercancel","lostpointercapture"])planUi.viewport.addEventListener(type,stopPlanDrag);
+planUi.viewport.addEventListener("focusin",event=>{
+  if(planPan && !planDrag && event.target.matches("#plan-chip:focus-visible,.plan-node:focus-visible"))revealPlanItem(event.target);
+});
+planUi.chip.addEventListener("keydown",event=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+  if(!delta || planDrag || event.ctrlKey || event.metaKey || event.altKey)return;
+  event.preventDefault();
+  const {x,y}=chipBox(),step=event.shiftKey?10:1;
+  chipPosition=boundChip(x+delta[0]*step,y+delta[1]*step);
+  persistPlan();
+  renderPlan(true);
+});
+planUi.nodes.addEventListener("keydown",event=>{
+  const deltas={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
+  const delta=deltas[event.key];
+  const id=event.target.closest("[data-plan-id]")?.dataset.planId;
+  if (!delta || !id) return;
+  event.preventDefault();
+  const block=planBlocks.find(item=>item.id===id);
+  block.x=coord(block.x+delta[0],canvasWidth-blockWidth(block));
+  block.y=coord(block.y+delta[1],canvasHeight-blockHeight(block));
+  persistPlan();
+  selectPlanBlock(id,true);
+});
+
+planUi.editor.addEventListener("input",event=>{
+  if (event.target.id!=="plan-title") return;
+  const block=currentPlanBlock();
+  if(isHeaderBlock(block))block.header=true;
+  block.title=event.target.value.trim() || "功能块";
+  persistPlan(block.id);
+  renderPlan(true);
+});
+planUi.editor.addEventListener("change",event=>{
+  const control=event.target;
+  const block=currentPlanBlock();
+  if (!block) return;
+  if(control.id==="standalone-block"){
+    block.standalone=control.checked;
+    persistPlan();renderPlan();return;
+  }
+  if (control.id==="plan-bind" && peripheralByKey.has(control.value)) {
+    block.links.push(makePlanLink(control.value));
+    delete block.standalone;
+  } else if (control.id==="plan-parent") {
+    const parent=control.value;
+    if (parent && !allowedPlanParent(block.id,parent)) return;
+    block.parent=parent || null;
+  } else if (control.hasAttribute("data-select-route")) {
+    block.links[Number(control.dataset.selectRoute)].route=control.value;
+  } else if (control.hasAttribute("data-pick-link")) {
+    const link=block.links[Number(control.dataset.pickLink)];
+    const values=new Set(link.key==="gpio"?link.picked:link.excluded);
+    if (control.checked===(link.key==="gpio")) values.add(control.value);
+    else values.delete(control.value);
+    if (link.key==="gpio") link.picked=[...values];
+    else link.excluded=[...values];
+    control.closest("details").querySelector("summary").textContent=
+      selectedEntries(link).length+" / "+plannedEntries(link).length+" 条信号已选";
+    persistPlan();
+    renderPlan(true);
+    return;
+  } else return;
+  persistPlan();
+  renderPlan();
+});
+planUi.editor.addEventListener("click",event=>{
+  if(event.target.id==="plan-back"){
+    planUi.viewport.scrollIntoView({block:"center"});
+    return;
+  }
+  const block=currentPlanBlock();
+  const unbind=event.target.closest("[data-remove-link]");
+  if (!block) return;
+  if (unbind) block.links.splice(Number(unbind.dataset.removeLink),1);
+  else if (event.target.id==="plan-remove") {
+    planBlocks=planBlocks.filter(item=>item.id!==block.id);
+    for (const item of planBlocks) if (item.parent===block.id) item.parent=null;
+    planSelected=null;
+  } else return;
+  persistPlan();
+  renderPlan();
+});
+
+function resetPlan(blocks,status,position=null,extras={}) {
+  planBlocks=blocks;
+  chipPosition=position;
+  headerAssignments=extras.headerAssignments??{};
+  ioLevels=extras.ioLevels??{};
+  reviewMarks=extras.reviewMarks??{};
+  planPan=null;
+  manualScale=null;
+  planSelected=planBlocks[0]?.id ?? null;
+  planStatus=status;
+  persistPlan("",extras.priorLabs);
+  renderPlan();
+}
+
+planUi.v5.addEventListener("click",()=>{
+  if (hasPlanWork() && !confirm("载入草案会替换框图、排针、电平和人工检查记录。继续？")) return;
+  resetPlan(makePresetPlan(),"已载入"+preset.title+"。");
+});
+planUi.clear.addEventListener("click",()=>{
+  if (planBlocks.length && confirm("清空框图的功能块？排针和电平设置会保留。")) resetPlan([],"已清空框图。",null,{headerAssignments,ioLevels,reviewMarks});
+});
+planUi.center.addEventListener("click",()=>{
+  chipPosition=null;
+  persistPlan();
+  renderPlan(true);
+});
+planUi.tidy.addEventListener("click",()=>{
+  arrangeBlocks(planBlocks);
+  chipPosition=null;
+  manualScale=null;
+  planPan=null;
+  persistPlan();
+  renderPlan();
+});
+function downloadPlan(name,blob) {
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");
+  anchor.href=url;
+  anchor.download=name;
+  anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+planUi.save.addEventListener("click",()=>downloadPlan(profile.slug+"-board-plan.json",
+  new Blob([JSON.stringify(planData(),null,2)],{type:"application/json"})));
+planUi.open.addEventListener("click",()=>planUi.file.click());
+planUi.file.addEventListener("change",async()=>{
+  const file=planUi.file.files[0];
+  if (!file) return;
+  try {
+    if (file.size>2*1024*1024) throw new Error("规划 JSON 超过 2 MB。");
+    const raw=JSON.parse(await file.text());
+    const data=readPlan(JSON.stringify(raw));
+    const power=raw.bundle===1 && (raw.power?.version===1 || raw.assist?.version===1 || raw.pcb?.version===1);
+    if(hasPlanWork() || power) {
+      if(!confirm("导入会替换框图、排针、电平和人工检查记录"+(power?"，以及文件内的电源、原理图和 PCB 记录":"")+"。继续？"))return;
+    }
+    if(power){
+      data.priorLabs=questLabSnapshot();
+      questLabRestore(raw);
+    }
+    resetPlan(data.blocks,"已导入 "+file.name+"。",data.position,data);
+  } catch (error) {
+    planStatus="导入失败。"+error.message;
+    planUi.message.textContent=planStatus;
+  } finally {
+    planUi.file.value="";
+  }
+});
+planUi["report-content"].addEventListener("click",event=>{
+  const target=event.target.closest("[data-plan-ball]");
+  if (!target) return;
+  locateBall(target.dataset.planBall);
+});
+planUi.png.addEventListener("click",exportDiagram);
+</script>
+<script>
+/* PIXEL_ART */
+/* WORKSHOP_APP */
+/* DESIGN_LAB */
+/* MUX_LAB */
+/* HEADER_LAB */
+/* POWER_LAB */
+/* PERIPHERAL_LAB */
+/* RESOURCES_LAB */
+/* ASSIST_LAB */
+/* PCB_LAB */
+/* NETLIST_LAB */
+/* VERSIONS_LAB */
+questDesk.start();
+</script>
+</body>
+</html>
